@@ -129,8 +129,8 @@ export function POS(){
           {total.lines.map((l,i)=><motion.div key={l.id} initial={{opacity:.5,x:8}} animate={{opacity:1,x:0}} className="py-3 space-y-2">
             <div className="row"><b>{l.name}</b><button className="link" onClick={()=>update({...cart,lines:cart.lines.filter(x=>x.id!==l.id)})}>Retirer</button></div>
             <div className="grid grid-cols-3 gap-2 caption">
-              <label>Qté<QuantityInput id={i===0?'pos-qty':undefined} min="1" n={l.qty} set={n=>edit(l.id,{qty:Math.min(100000,Math.max(0,Math.floor(n||0)))})}/></label>
-              <label>Prix TTC<CurrencyInput n={l.price} set={n=>edit(l.id,{price:Math.min(1e10,Math.max(0,n||0))})}/></label>
+              <label>Qté<QuantityInput id={i===0?'pos-qty':undefined} min="1" n={l.qty} set={n=>edit(l.id,{qty:Math.min(1000,Math.max(0,Math.floor(n||0)))})}/></label>
+              <label>Prix TTC<CurrencyInput n={l.price} set={n=>edit(l.id,{price:Math.min(1e9,Math.max(0,n||0))})}/></label>
               <label>Remise %<QuantityInput n={l.discount} step=".01" set={n=>edit(l.id,{discount:Math.min(100,Math.max(0,n||0))})}/></label>
             </div>
             <div className="row"><button className="link" disabled={!find(s.products,l.product).pro} onClick={()=>edit(l.id,{price:find(s.products,l.product).pro})}>Tarif pro</button>{money(l.total)}</div>

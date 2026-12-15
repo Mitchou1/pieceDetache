@@ -1,4 +1,4 @@
-import {useEffect,useState,useMemo,useRef} from 'react'
+import {useEffect,useState,useMemo,useRef,lazy,Suspense} from 'react'
 import {createRoot} from 'react-dom/client'
 import {MotionConfig} from 'motion/react'
 import {Shell,sections} from './Shell'
@@ -15,12 +15,12 @@ import {search} from './domain/search'
 import {normalize} from './domain/catalog'
 import {atSite} from './domain/stock'
 import {Detail} from './features/Detail'
-import {Catalog} from './features/Catalog'
-import {POS} from './features/POS'
+const Catalog=lazy(()=>import('./features/Catalog').then(m=>({default:m.Catalog})))
+const POS=lazy(()=>import('./features/POS').then(m=>({default:m.POS})))
 import {Sales} from './features/Payments'
-import {Movements} from './features/Movements'
-import {Transfers} from './features/Transfers'
-import {Inventory} from './features/Inventory'
+const Movements=lazy(()=>import('./features/Movements').then(m=>({default:m.Movements})))
+const Transfers=lazy(()=>import('./features/Transfers').then(m=>({default:m.Transfers})))
+const Inventory=lazy(()=>import('./features/Inventory').then(m=>({default:m.Inventory})))
 import {Demands,QuickDemand} from './features/Demands'
 import {Settings,Taxonomy,Alerts} from './features/Settings'
 import './style.css'
@@ -120,7 +120,7 @@ function App(){
         if(currentCart.current?.lines.length){error('Mettez le panier en attente avant de changer de dépôt.');return}
         change({...query,depot})
       }}>
-      {Page?<Page key={page+filter}/>:<Dashboard data={data} query={query} change={change} open={name=>
+      {Page?<Suspense fallback={<LoadingSkeleton/>}><Page key={page+filter}/></Suspense>:<Dashboard data={data} query={query} change={change} open={name=>
         go(name,['Ventes & facturation','Analyse des marges','Dernières ventes'].includes(name)?'period|'+query.period:'')}/>}
     </Shell>
     {detail&&<Detail key={detail} id={detail} close={()=>select('')}/>}

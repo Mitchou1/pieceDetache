@@ -71,7 +71,7 @@ export function download(rows:string[][],name:string,excel=false){
   setTimeout(()=>URL.revokeObjectURL(link.href),5000)
 }
 export const headers=['Référence','Désignation','Code-barres','Achat HT','Vente TTC','TVA','Stock initial','Marque','Catégorie','Fabricant','Alias']
-export function importRows(s:State,op:string,site:string,rows:string[][],mapping:number[],update:boolean){
+export function importRows(s:State,op:string,site:string,rows:string[][],mapping:number[],update:boolean,addNew=true){
   find(s.sites,site)
   const rejected:string[][]=[]
   let added=0,updated=0,ignored=0
@@ -80,7 +80,7 @@ export function importRows(s:State,op:string,site:string,rows:string[][],mapping
     try{
       const [ref,name,barcode,buy,sale,vat,qty,brand,category,manufacturer,aliases]=mapping.map(i=>row[i]?.trim()||'')
       const old=s.products.find(p=>normalize(p.ref)===normalize(ref))
-      if(old&&!update){ignored++;continue}
+      if(old&&!update||!old&&!addNew){ignored++;continue}
       const p:Product=structuredClone(old||blank(s))
       p.ref=ref
       const decimal=(v:string)=>{

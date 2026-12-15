@@ -21,6 +21,6 @@ export function totals(cart:Cart,products:Product[]){
     const total=discount(discount(l.price*l.qty,l.discount),cart.discount)
     return {...l,total,net:net(total,p.vat),vat:p.vat,ref:p.ref,name:p.name}
   })
-  const total=sum(lines,l=>l.total),ht=sum(lines,l=>l.net)
+  const total=integer(sum(lines,l=>l.total)),ht=integer(sum(lines,l=>l.net))
   return {lines,total,ht,tax:total-ht}
 }
