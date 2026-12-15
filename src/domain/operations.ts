@@ -21,3 +21,42 @@ export function saveCount(s:State,op:string,draft:InventorySession,validate=fals
   }
   s.inventories=s.inventories.filter(i=>i.id!==draft.id).concat({...structuredClone(draft),closed:validate})
 }
+export function transfer(s:State,site:string,to:string,lines:Record<string,number>){
+  check(find(s.sites,site)!==find(s.sites,to),'Dépôts identiques')
+  const items=Object.entries(lines).map(([product,qty])=>{
+    check(integer(qty,1)<=available(balance(s,site,product)),'Stock insuffisant')
+    return {...entity(),product,qty,cost:0,received:0}
+  })
+  check(items.length,'Ajoutez un produit')
+  const row:StockTransfer={...entity(),site,to,items,status:'Brouillon',notes:[]}
+  s.transfers.push(row)
+  return row
+}
+export function dispatch(s:State,op:string,id:string,action:'Prêt'|'Annulé'|'Expédier'){
+  const t=find(s.transfers,id)
+  check(['Brouillon','Prêt'].includes(t.status),'Transfert déjà expédié')
+  if(action!=='Expédier'){t.status=action;return}
+  check(t.status==='Prêt','Préparation requise')
+  const stock=new StockService(s,op)
+  for(const i of t.items){
+    i.cost=balance(s,t.site,i.product).average
+    stock.move(t.site,i.product,'TRANSFER_OUT',-i.qty,'Expédition',id)
+  }
+  t.status='En transit'
+}
+export function receive(s:State,op:string,id:string,quantities:Record<string,number>,note=''){
+  const t=find(s.transfers,id)
+  check(['En transit','Partiel'].includes(t.status),'Réception interdite')
+  const stock=new StockService(s,op)
+  let received=0
+  for(const i of t.items){
+    const qty=integer(quantities[i.product]??0)
+    check(qty<=i.qty-i.received,'Quantité supérieure au reliquat')
+    if(qty)stock.move(t.to,i.product,'TRANSFER_IN',qty,'Réception '+note,id,i.cost)
+    received+=qty
+    i.received+=qty
+  }
+  check(received||note.trim(),'Aucune réception')
+  if(note.trim())t.notes.push(now()+' '+note)
+  if(received)t.status=t.items.every(i=>i.received===i.qty)?'Reçu':'Partiel'
+}
