@@ -60,3 +60,10 @@ export function receive(s:State,op:string,id:string,quantities:Record<string,num
   if(note.trim())t.notes.push(now()+' '+note)
   if(received)t.status=t.items.every(i=>i.received===i.qty)?'Reçu':'Partiel'
 }
+export function demand(s:State,input:Omit<LostDemand,'id'|'company'|'user'|'at'|'follow'>,at=now()){
+  find(s.sites,input.site)
+  if(input.product)find(s.products,input.product)
+  check(input.name.trim()&&reasons.includes(input.reason)&&integer(input.qty,1),'Demande incomplète')
+  s.demands.push({...input,...entity(),at,user,follow:[]})
+}
+export const relevant=(d:LostDemand)=>d.result==='Ouverte'&&d.reason===reasons[0]&&!!d.product
