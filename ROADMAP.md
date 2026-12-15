@@ -1,19 +1,22 @@
 # Feuille de route
 
-## Phase 1 · Validation de l’interface
+## Phase 1 · Socle conservé
 
-- [x] Base React, thèmes, navigation et tableau de bord de démonstration.
-- [x] Recherche locale, simulation d’une vente, indicateurs et graphiques.
-- [ ] Comparer le rendu en navigateur avec Stitch, vérifier le clavier, le contraste et les six largeurs Playwright.
-- [ ] Confronter les règles au Master Prompt. Préciser les périodes personnalisées, les permissions, la sélection de société et les périmètres des indicateurs.
-- [ ] Compléter les traductions arabe et anglaise, le mode RTL et les vues secondaires. Traiter la page publique séparément.
+React, TypeScript, identité Industrial Intelligence, composants, thèmes, navigation et tableau de bord. Les exports Stitch restent la référence graphique locale.
 
-## Phase 2 · Métier
+## Phase 2 · Démonstration intégrée
 
-- Confirmer les flux de vente, la fiscalité, les retours et le coût moyen pondéré avant de remplacer les formules de démonstration.
-- Intégrer authentification, autorisations par dépôt, catalogue, stocks, achats et facturation à une API. Tester les erreurs et la concurrence.
+- [x] Catalogue, attributs, disponibilités par dépôt et journal.
+- [x] Caisse, paiements simulés, crédit, réservations et retours.
+- [x] Transferts partiels, comptages, demandes, alertes, import CSV et XLSX simple.
+- [x] Persistance IndexedDB, rapprochement des indicateurs et essais de domaine.
+- [ ] Exécuter Playwright dans un environnement compatible. Comparer les écrans aux captures Stitch, vérifier le clavier, le mobile et imprimer sur matériel 80 mm et A4.
+- [ ] Tester des classeurs clients anonymisés, compléter les styles numériques Excel, les gros volumes et la virtualisation si nécessaire.
+- [ ] Valider migrations réelles, reprise des archives et sauvegardes complètes. Mesurer l’impact des images et du stockage par agrégat.
 
-## Phase 3 · Aide à la décision
+## Phase suivante · À valider avant développement
 
-- Définir les sources et les seuils avec les utilisateurs.
-- Introduire progressivement les suggestions explicables, avec validation humaine avant toute action et possibilité de désactivation.
+1. Confirmer le contrat API et la politique de droits par société et magasin. Définir rapprochement, validation comptable et conformité des documents avec les interlocuteurs métier.
+2. Implémenter séparément Symfony et PostgreSQL, les contraintes d’unicité et les transactions concurrentes. Remplacer les commandes locales par des appels métier explicites.
+3. Prévoir les règlements ultérieurs de créances, les échéanciers et les justificatifs de remboursement. Traiter ensuite le catalogue sous licence, l’interface arabe RTL, l’anglais et les autres rubriques de phase 1.
+4. Évaluer les suggestions IA uniquement après validation des données et sur demande. Maintenir une décision humaine avant toute écriture.

@@ -15,3 +15,14 @@ Le guide Markdown et la vue « Tableau de bord — Vue d’ensemble » de l’ex
 Les classes card, primary, field, icon, row, link et caption regroupent les styles partagés. Modal s’appuie sur dialog. Depot synchronise les filtres. Rows associe les valeurs aux libellés et aux statuts textuels. Chart utilise trois séries et une comparaison facultative.
 
 Sur petit écran, la navigation passe en tiroir. Les indicateurs passent de une à deux puis quatre colonnes. À partir de 1280 px, le graphique et les priorités occupent huit et quatre colonnes sur douze. Les transitions Motion suivent la préférence de réduction des animations.
+
+## Composants de phase 2
+
+- PageHeader, StatCard, StatusBadge, StockIndicator et FilterBar réutilisent les surfaces, bordures et couleurs sémantiques.
+- DataTable fournit l’en-tête fixe, la pagination 20 ou 50 lignes, le tri déclaré par colonne et les poignées de largeur lorsque la préférence est activée. Les petites largeurs utilisent le défilement interne du tableau.
+- ProductSearch, BarcodeInput, ProductThumbnail, DateRangePicker, WarehouseSelector, QuantityInput et CurrencyInput partagent les champs à bordure fine. Le stockage des devises reste en millimes.
+- EmptyState, LoadingSkeleton, ConfirmationDialog, SlideOverPanel et ActivityTimeline couvrent les états fréquents. Le panneau latéral peut s’agrandir à toute la page.
+- ExportMenu et ImportWizard résident dans features/Import. KeyboardShortcutsDialog est rattaché à la caisse.
+- La caisse utilise deux colonnes 65/35 sur grand écran et une pile sur petit écran. Les animations suivent MotionConfig. Les photos absentes ont une icône neutre.
+
+Le rendu statique et la présence des classes responsive compilées sont vérifiés automatiquement. La comparaison visuelle en navigateur reste ouverte.

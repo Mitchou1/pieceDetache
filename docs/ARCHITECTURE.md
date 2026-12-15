@@ -1,20 +1,27 @@
 # Architecture frontend
 
-## Flux
+## Parcours d’une commande
 
-`main.tsx` monte l’application, détient le dépôt, la période et la fenêtre active. Le chargement asynchrone ignore les réponses dépassées. Une vente validée déclenche une nouvelle lecture sur le dépôt de vente pour aujourd’hui.
+1. src/main.tsx initialise LocalRepository et publie l’état et les actions du Workspace par contexte React. Le menu existant et les préférences du shell sont conservés. Le catalogue, la caisse, les mouvements, transferts et inventaires sont chargés à la demande.
+2. Les écrans de src/features conservent les saisies en cours dans React. Une validation appelle run avec une fonction synchrone et une clé d’opération. Le verrou de l’interface limite les doubles clics.
+3. src/domain/repository.ts ouvre une transaction IndexedDB readwrite, lit l’agrégat de la société, vérifie clé et révision puis applique la commande à une copie. Une exception annule l’écriture. La promesse est résolue après oncomplete. Une révision obsolète exige de recharger les données.
+4. Les opérations physiques passent par StockService. sales.ts, operations.ts et files.ts composent le service avec les documents de vente, les transferts, les inventaires et les imports.
+5. Après validation, React reçoit le nouvel état. report.ts calcule les indicateurs par dépôt, les périodes commerciales et les séries de six mois. Chart.tsx affiche les montants réels, y compris la comparaison N-1 si disponible. Les soldes et la valeur physique sont courants.
 
-| Fichier | Responsabilité |
+## Responsabilités
+
+| Zone | Responsabilité |
 | --- | --- |
-| src/Shell.tsx | Navigation, favoris, point de vente et thème |
-| src/ui.tsx | Dialogue natif partagé avec animation Motion |
-| src/Dashboard.tsx | Indicateurs, priorités, listes et visibilité des widgets |
-| src/Chart.tsx | Séries SVG, comparaison et infobulles |
-| src/service.ts | Contrat DashboardService, données locales, montants et dates |
-| tests/ | Rendu React de production, logique métier et parcours navigateur |
+| domain/model, finance, catalog, taxonomy | Modèles, validation Zod, taux, prix, attributs |
+| domain/stock, sales, operations | Règles métier et traçabilité |
+| domain/search, files, report | Recherche, échange de fichiers, agrégation |
+| domain/repository, seed | Persistance et première initialisation |
+| components, ui, Shell, style.css | Primitives visuelles et navigation |
+| print.ts | Impression par document isolé avec contenu texte |
+| service.ts | Formats partagés et adaptateur de compatibilité pour les tests historiques |
 
-## Remplacement de la simulation
+## Limites de la démo
 
-Implémenter les méthodes load et sell de DashboardService dans un adaptateur HTTP. Valider les réponses à la frontière réseau et convertir les identifiants locaux en identifiants stables. Déplacer les exemples de listes, priorités et coefficients du graphique vers des champs typés de Snapshot avant intégration réelle. Les références, seuils, ratios et alertes actuels sont illustratifs. Le calcul de marge à 29 % ne remplace pas une valorisation comptable.
+IndexedDB natif remplace Dexie indisponible dans les dépendances hors ligne. Un enregistrement par société simplifie l’atomicité mais recopie l’historique et les photos à chaque écriture. L’application charge le catalogue complet. Le tableau pagine les lignes, la grille reste intégrale. Le changement d’onglet ne synchronise pas en temps réel. Aucun contrôle d’accès serveur n’est assuré.
 
-Exiger côté serveur la validation des droits, des prix, des quantités et des écritures atomiques. Ne pas stocker de secrets côté navigateur. Pour les futures suggestions, prévoir une interface de lecture distincte par dépôt avec justificatif, date et niveau de priorité. Conserver la décision d’écriture dans le parcours métier explicite.
+La branche applicative ne se connecte à aucun backend métier. Repository expose des commandes locales sous forme de fonctions. L’adaptateur HTTP futur devra les traduire en opérations métier sérialisables comme indiqué dans [le contrat cible](API_CONTRACT.md).

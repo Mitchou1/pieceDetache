@@ -1,5 +1,15 @@
 # Journal des changements
 
+## 0.2.0 · 15/12/2026 · Stock et caisse locale
+
+- Catalogue multi-dépôts, fiches, photos locales, attributs, recherche et préférences.
+- PAMP, mouvements, réservations, retours, inventaires et transferts avec reliquats.
+- Paniers en attente, règlements mixtes, ventes à crédit et tickets de démonstration.
+- Dashboard relié au journal, alertes et suivi des demandes.
+- Base IndexedDB version 1 initialisée une seule fois, contrôle de révision et archivage avant réinitialisation.
+- Assistant d’import et exports CSV/XLSX, impression et paquet HTML autonome.
+- Conservation des six scénarios historiques, adaptation des libellés de marge et de créances, ajout de 29 tests. Playwright reste à valider sur une machine compatible.
+
 ## 0.1.0 · 15/12/2026 · Démonstration locale
 
 - Initialisation de React, TypeScript, Tailwind, Motion et Vite.
