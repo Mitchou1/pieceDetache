@@ -6,7 +6,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "test": "npm run build && NODE_ENV=production node tests/phase.test.mjs",
+    "test": "npm run build && NODE_ENV=production node tests/phase.test.mjs && NODE_ENV=production node tests/business.mjs",
     "test:browser": "npm run build && node tests/dashboard.mjs"
   },
   "dependencies": {
