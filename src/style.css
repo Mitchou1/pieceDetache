@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 @theme inline {
+  --color-brand:#FF5C00; --color-carbon:#0B0D10; --color-graphite:#16191F; --color-raised:#20242C;
+  --font-mono:"IBM Plex Mono",monospace;
   --color-paper: var(--paper);
   --color-canvas: var(--canvas);
   --color-muted: var(--muted);
@@ -8,28 +10,33 @@
   --color-accent: var(--accent);
 }
 :root {
-  --paper:white; --canvas:#f5f7fa; --line:#e3e8ef; --muted:#607086; --accent:#007c70;
-  color:#14243b; font: 16px Inter, "Segoe UI", Arial, sans-serif;
+  --paper:white; --canvas:#F5F6F8; --line:#E5E7EB; --muted:#627188; --accent:#C2410C;
+  color:#111827; font: 16px Inter, "Segoe UI", Arial, sans-serif;
 }
 .dark {
   color-scheme:dark; color:#edf3fa;
-  --paper:#172338; --canvas:#101929; --line:#2c3b52; --muted:#adbbcf; --accent:#55dbbf;
+  --paper:#16191F; --canvas:#0B0D10; --line:#2A303B; --muted:#94A3B8; --accent:#FF8945;
 }
 @layer base {
   body { @apply bg-canvas text-sm; }
   button, select { cursor:pointer; transition:background-color .18s; }
-  button:focus-visible, select:focus-visible { outline:2px solid #13b79e; }
+  button:focus-visible, select:focus-visible { outline:2px solid #FF5C00; }
   svg.lucide { width:19px; height:19px; stroke-width:1.8; flex:none; }
   h2 { @apply font-semibold text-base tracking-tight; }
   th,td { @apply text-left px-5 py-3 whitespace-nowrap border-t border-line; }
   th { @apply bg-canvas text-muted text-xs font-medium; }
 }
 @layer components {
-  .card { @apply bg-paper border border-line rounded-2xl shadow-xs min-w-0; }
+  .card { @apply bg-paper border border-line rounded-xl min-w-0; }
   .icon { @apply size-10 rounded-xl inline-grid place-items-center text-muted hover:bg-canvas; }
-  .primary { @apply bg-teal-700 text-white hover:bg-teal-800 flex items-center justify-center gap-2 rounded-xl py-2.5 px-4 font-semibold; }
+  .primary { @apply bg-brand text-carbon hover:bg-[#E65000] min-h-11 flex items-center justify-center gap-2 rounded-xl py-2.5 px-4 font-semibold; }
   .field { @apply bg-paper border border-line px-3 py-2 rounded-lg; }
 }
 dialog { margin:auto; color:inherit; }
 dialog::backdrop {background:#08132888;backdrop-filter:blur(3px)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+body {font-variant-numeric:tabular-nums}
+h1,h2,.display {font-family:"Space Grotesk",Arial,sans-serif}
+.caption {@apply text-xs text-muted}
+.row {@apply flex items-center justify-between gap-2}
+.link {@apply text-accent font-semibold text-xs hover:underline}
