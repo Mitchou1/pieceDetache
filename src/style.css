@@ -40,3 +40,27 @@ h1,h2,.display {font-family:"Space Grotesk",Arial,sans-serif}
 .caption {@apply text-xs text-muted}
 .row {@apply flex items-center justify-between gap-2}
 .link {@apply text-accent font-semibold text-xs hover:underline}
+@layer components {
+  .tools { @apply flex items-center gap-2 flex-wrap; }
+  .secondary { @apply rounded-lg border border-line bg-paper px-3 py-2 font-medium hover:border-brand; }
+  .page { @apply grid grid-cols-1 gap-5 p-4 md:p-6 xl:p-8; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr)); gap:12px }
+  .formgrid { @apply grid grid-cols-1 sm:grid-cols-2 gap-4; }
+  .formgrid>label { @apply grid gap-1 text-xs text-muted min-w-0; }
+  .formgrid .field { @apply w-full text-sm text-slate-900 dark:text-white; }
+  .field { @apply max-w-full min-w-0; }
+  .dense td { @apply py-1 px-3 text-xs; }
+  .dense td :is(img,span.inline-grid) { @apply size-7; }
+  .dense th { @apply px-3; }
+  button:disabled {opacity:.45;cursor:not-allowed}
+  input {accent-color:var(--color-brand)}
+  .focus-mode { @apply fixed inset-0 z-40 bg-canvas overflow-auto; }
+}
+@media print {
+  body:has(.printable) * {visibility:hidden}
+  body .printable,body .printable * {visibility:visible!important;color:black!important;background:white!important}
+  .printable {position:absolute;left:0;top:0;width:100%}
+  .no-print,.printable button {display:none!important}
+  body:has(.printable) #root {display:none}
+  dialog {position:static!important;overflow:visible!important;max-height:none!important}
+}
