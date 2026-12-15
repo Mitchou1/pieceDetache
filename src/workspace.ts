@@ -1,7 +1,8 @@
 import {createContext,useContext} from 'react'
 import type {Command} from './domain/repository'
-import type {State} from './domain/model'
+import type {Cart,State} from './domain/model'
 export interface Workspace {
+  currentCart?:{current:Cart|null}
   s:State;site:string;filter:string;page:string;busy:boolean;failure?:string
   go:(page:string,filter?:string)=>void
   siteChange:(site:string)=>void

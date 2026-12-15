@@ -25,7 +25,7 @@ function KeyboardShortcutsDialog({keys,change,close}:{keys:typeof defaults;chang
   </Modal>
 }
 export function POS(){
-  const {s,site,filter,run,lost,error}=useStore()
+  const {s,site,filter,run,lost,error,currentCart,siteChange}=useStore()
   const [q,set]=useState(''),[brand,mark]=useState(''),[cat,category]=useState(''),[mode,view]=useState('Tous')
   const [fav,favorite]=useState<string[]>(JSON.parse(localStorage.posFav||'[]'))
   const [keys,bind]=useState<typeof defaults>(JSON.parse(localStorage.keys||'null')||defaults)
@@ -35,6 +35,14 @@ export function POS(){
     return c
   })
   const [panel,open]=useState(''),[full,focus]=useState(false),[ticket,print]=useState(''),[customer,lookup]=useState('')
+  useEffect(()=>{
+    if(!currentCart)return
+    currentCart.current=cart
+    return ()=>{currentCart.current=null}
+  },[cart,currentCart])
+  useEffect(()=>{
+    if(!cart.lines.length&&site&&cart.site!==site)update(basket(site))
+  },[site])
   const recent=Array.from(new Set(s.sales.filter(v=>v.site===cart.site&&!v.voided).reverse().flatMap(v=>v.lines.map(l=>l.product)))).slice(0,18)
   const pool=s.products.filter(p=>p.active&&(!cat||p.category===cat)&&(!brand||p.brand===brand)&&(mode==='Tous'||(mode==='Favoris'?fav:recent).includes(p.id)))
   const results=search(s,q,cart.site,pool)
@@ -52,11 +60,11 @@ export function POS(){
   }
   async function park(next:Cart=basket(cart.site)){
     if(cart.lines.length&&!await run('Panier en attente',d=>hold(d,cart)))return
-    update(structuredClone(next));lookup('');open('')
+    siteChange(next.site);update(structuredClone(next));lookup('');open('')
   }
   function action(name:string){
     if(name==='Attente')void park()
-    else if(name==='Paiement'){if(cart.lines.length)open(name)}
+    else if(name==='Paiement'){if(total.total)open(name)}
     else document.getElementById(name==='Rechercher'?'pos-search':name==='Client'?'pos-client':'pos-qty')?.focus()
   }
   useEffect(()=>{
@@ -69,13 +77,13 @@ export function POS(){
     window.addEventListener('keydown',shortcut)
     return ()=>window.removeEventListener('keydown',shortcut)
   })
-  function clear(){
-    if(s.held.some(h=>h.id===cart.id))void run('Panier vidé',d=>{d.held=d.held.filter(h=>h.id!==cart.id)})
+  async function clear(){
+    if(s.held.some(h=>h.id===cart.id)&&!await run('Panier vidé',d=>{d.held=d.held.filter(h=>h.id!==cart.id)}))return
     update(basket(cart.site));lookup('');open('')
   }
   return <main className={'page '+(full?'focus-mode':'')}>
     <PageHeader title="Vente comptoir" subtitle={'Caisse locale · '+label(s.sites,cart.site)}>
-      <WarehouseSelector value={cart.site} set={v=>cart.lines.length?error('Mettez le panier en attente avant de changer de dépôt.'):update(basket(v))}/>
+      <WarehouseSelector value={cart.site} set={v=>cart.lines.length?error('Mettez le panier en attente avant de changer de dépôt.'):siteChange(v)}/>
       <button className="secondary" onClick={()=>open('Touches')}>Raccourcis</button>
       <button className="secondary" onClick={()=>open('Paniers')}>Reprendre ({s.held.length})</button>
       <button className="secondary" onClick={()=>focus(!full)}>{full?'Réduire':'Plein écran'}</button>

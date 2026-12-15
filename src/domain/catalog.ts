@@ -16,6 +16,7 @@ const schema=z.object({
 })
 export function saveProduct(s:State,p:Product,at=now()){
   check(p.company===tenant&&schema.safeParse(p).success&&normalize(p.ref),'Désignation, référence, unité et prix TTC positif requis. Vérifiez les montants.')
+  check(!p.barcode||normalize(p.barcode),'Code-barres invalide')
   check(p.floor<=p.price&&(!p.pro||p.pro>=p.floor),'Prix inférieur au minimum autorisé')
   find(s.brands,p.brand)
   check(!find(s.categories,p.category).parent,'Catégorie principale invalide')

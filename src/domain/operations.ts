@@ -67,3 +67,16 @@ export function demand(s:State,input:Omit<LostDemand,'id'|'company'|'user'|'at'|
   s.demands.push({...input,...entity(),at,user,follow:[]})
 }
 export const relevant=(d:LostDemand)=>d.result==='Ouverte'&&d.reason===reasons[0]&&!!d.product
+
+// À utiliser uniquement lorsque le reliquat est physiquement revenu à la source.
+export function returnTransit(s:State,op:string,id:string,reason:string){
+  const t=find(s.transfers,id)
+  check(['En transit','Partiel'].includes(t.status)&&reason.trim(),'Transfert clos ou motif manquant')
+  const stock=new StockService(s,op)
+  for(const item of t.items){
+    const left=item.qty-item.received
+    if(left)stock.move(t.site,item.product,'TRANSFER_IN',left,'Retour du reliquat · '+reason,id,item.cost)
+  }
+  t.notes.push(now()+' · Reliquat revenu à la source · '+reason)
+  t.status=t.items.some(i=>i.received)?'Reçu':'Annulé'
+}

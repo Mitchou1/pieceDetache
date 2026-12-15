@@ -249,3 +249,15 @@ test('Rendu statique de tous les écrans métier',()=>{
     assert.ok(!html.includes('NaN'),name)
   }
 })
+test('Clôture avec retour physique du reliquat au dépôt de départ',()=>{
+  const {s,p,row}=setup()
+  const t=transfer(s,a,b,{[p.id]:8})
+  dispatch(s,uid(),t.id,'Prêt')
+  dispatch(s,uid(),t.id,'Expédier')
+  receive(s,uid(),t.id,{[p.id]:2})
+  api.returnTransit(s,uid(),t.id,'Colis refusé et revenu')
+  assert.equal(row.qty,8)
+  assert.equal(balance(s,b,p.id).qty,2)
+  assert.equal(report(s,a,0).moving,0)
+  assert.throws(()=>api.returnTransit(s,uid(),t.id,'Doublon'))
+})

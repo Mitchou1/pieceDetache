@@ -17,7 +17,8 @@ export function search(s:State,text:string,site='',pool=s.products){
     const terms=[...keys,p.name,...p.aliases.split(','),label(s.brands,p.brand),label(s.categories,p.category),label(s.categories,p.sub),
       ...p.vehicles.flatMap(v=>[v.make,v.model,v.engine,v.code,v.make+v.model]),
       ...s.sites.filter(w=>!site||w.id===site).map(w=>locationText(balance(s,w.id,p.id).location))].map(normalize)
-    if(terms.includes(raw)||terms.includes(q))return 0
+    if(terms.includes(raw))return 0
+    if(terms.includes(q))return .5
     if(terms.some(t=>t.includes(q)))return 1
     if([p.name,...p.name.split(' ')].some(n=>near(q,normalize(n))))return 2
     return 3

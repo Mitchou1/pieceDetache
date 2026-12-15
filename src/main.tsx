@@ -6,7 +6,8 @@ import {Dashboard,recommendations} from './Dashboard'
 import {Modal} from './ui'
 import {Context,useStore,type Workspace} from './workspace'
 import {LoadingSkeleton,ProductSearch,StockIndicator} from './components'
-import {uid,label,type State} from './domain/model'
+import {hold} from './domain/sales'
+import {uid,label,type State,type Cart} from './domain/model'
 import {LocalRepository,type Repository} from './domain/repository'
 import {report} from './domain/report'
 import {seed} from './domain/seed'
@@ -53,6 +54,7 @@ function GlobalSearch({close}:{close:()=>void}){
   </Modal>
 }
 function App(){
+  const currentCart=useRef<Cart|null>(null)
   const repo=useRef<Repository|null>(null)
   const [s,load]=useState<State>(),[failure,error]=useState(''),[notice,notify]=useState('')
   const [page,navigate]=useState(sections[0]),[filter,setFilter]=useState(''),[detail,select]=useState(''),[modal,open]=useState('')
@@ -93,15 +95,19 @@ function App(){
     }catch(e){error((e as Error).message);return false}
     finally{lock.current=false;setBusy(false)}
   }
-  function go(name:string,arg=''){
+  async function go(name:string,arg=''){
     const target=aliases[name]||name
     open('');select('');error('')
     if(target!==sections[0]&&!pages[target]){open(target);return}
+    const cart=currentCart.current
+    if(cart?.lines.length&&(page!==target||filter!==arg)){
+      if(!await run('Panier conservé en attente',d=>hold(d,cart)))return
+    }
     const preset:Record<string,string>={'Crédits & règlements':'due','Créances clients':'due','Produits les plus vendus':'top|'+query.period,'Rupture':'Rupture','Achats':'PURCHASE_RECEIPT'}
     setFilter(arg||preset[name]||'')
     navigate(target);window.scrollTo(0,0)
   }
-  const global:Workspace={s,site,filter,page,go,run,busy,failure,error,
+  const global:Workspace={s,currentCart,site,filter,page,go,run,busy,failure,error,
     siteChange:id=>change({...query,depot:id?s.sites.findIndex(w=>w.id===id):3}),
     show:id=>{open('');select(id)},
     lost:(id='',text='')=>{open('');ask({id,text})},
@@ -110,7 +116,10 @@ function App(){
     }}
   const Page=pages[page]
   return <MotionConfig reducedMotion="user"><Context.Provider value={global}>
-    <Shell open={go} page={page} alerts={data.issues} company={s.settings.company} depot={query.depot} setDepot={depot=>change({...query,depot})}>
+    <Shell open={go} page={page} alerts={data.issues} company={s.settings.company} depot={query.depot} setDepot={depot=>{
+        if(currentCart.current?.lines.length){error('Mettez le panier en attente avant de changer de dépôt.');return}
+        change({...query,depot})
+      }}>
       {Page?<Page key={page+filter}/>:<Dashboard data={data} query={query} change={change} open={name=>
         go(name,['Ventes & facturation','Analyse des marges','Dernières ventes'].includes(name)?'period|'+query.period:'')}/>}
     </Shell>

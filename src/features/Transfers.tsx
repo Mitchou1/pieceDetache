@@ -4,7 +4,7 @@ import {useStore} from '../workspace'
 import {find,label} from '../domain/model'
 import {balance,available} from '../domain/stock'
 import {sum} from '../domain/finance'
-import {transfer,dispatch,receive} from '../domain/operations'
+import {transfer,dispatch,receive,returnTransit} from '../domain/operations'
 import {search} from '../domain/search'
 export function Transfers(){
   const {s,site,filter,run,busy}=useStore()
@@ -40,6 +40,7 @@ export function Transfers(){
       </div>)}
       {['Brouillon','Prêt'].includes(t.status)&&([t.status==='Prêt'?'Expédier':'Prêt','Annulé'] as const).map(a=>
         <button className="secondary" key={a} onClick={()=>run('Transfert mis à jour',(d,op)=>dispatch(d,op,id,a))}>{a==='Annulé'?'Annuler':a}</button>)}
+      {t.status==='Reçu'&&t.items.some(i=>i.received<i.qty)&&<p>Clôturé avec retour du reliquat à la source.</p>}
       {t.notes.map(n=><p key={n}>{n}</p>)}
       {['En transit','Partiel'].includes(t.status)&&<>
         <input className="field" value={note} placeholder="Écart ou observation" onChange={e=>reason(e.target.value)}/>
@@ -47,6 +48,10 @@ export function Transfers(){
         <button className="primary" onClick={async()=>{
           if(await run('Réception enregistrée',(d,op)=>receive(d,op,id,qty,note))){amount({});reason('')}
         }}>Valider la réception</button>
+        <button className="secondary" disabled={!note.trim()||busy} onClick={()=>{
+          if(confirm('Toutes les unités non reçues sont-elles physiquement revenues au dépôt source ?'))
+            void run('Retour du reliquat enregistré',(d,op)=>returnTransit(d,op,t.id,note))
+        }}>Confirmer le retour du reliquat au départ et clôturer</button>
       </>}
     </SlideOverPanel>}
   </main>
