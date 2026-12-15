@@ -22,8 +22,8 @@ export function Depot({depot,setDepot}:Omit<Props,'open'>){
 export function Shell({open,depot,setDepot,children}:Props & {children:ReactNode}){
   const [small,collapse]=useState(false)
   const [mobile,show]=useState(false)
-  const [dark,theme]=useState(document.documentElement.classList.contains('dark'))
-  const [pins,pin]=useState<string[]>(JSON.parse(localStorage.pins||'[]'))
+  const [dark,theme]=useState(typeof document!=='undefined'&&document.documentElement.classList.contains('dark'))
+  const [pins,pin]=useState<string[]>(JSON.parse(globalThis.localStorage?.pins||'[]'))
   const compact=small&&!mobile
   function navigate(name:string){
     show(false)
@@ -74,7 +74,7 @@ export function Shell({open,depot,setDepot,children}:Props & {children:ReactNode
         <button aria-label="Menu" className="icon lg:hidden" onClick={()=>show(true)}><Menu/></button>
         <button aria-label="Réduire le menu" className="icon hidden lg:grid" onClick={()=>collapse(!small)}><PanelLeft/></button>
         <span className="hidden xl:flex gap-2 items-center text-xs text-muted">Pilotage <ChevronRight/> Tableau de bord</span>
-        <button aria-label="Rechercher" className="row text-muted sm:field sm:flex-1 sm:max-w-lg sm:mx-2 text-xs p-2" onClick={()=>open('Recherche')}>
+        <button aria-label="Rechercher" className="row text-muted sm:border sm:border-line sm:rounded-lg sm:bg-canvas sm:flex-1 sm:max-w-lg sm:mx-2 text-xs p-2" onClick={()=>open('Recherche')}>
           <Search/><span className="hidden sm:block truncate">Réf. OEM, pièce, client, facture…</span><kbd className="hidden md:block whitespace-nowrap">Ctrl K</kbd>
         </button>
         <button className="hidden md:flex items-center gap-2 text-violet-600 dark:text-violet-300 font-semibold" onClick={()=>open('Assistant IA')}><Sparkles/>Flow AI</button>

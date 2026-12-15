@@ -42,7 +42,7 @@ export function Chart({trend}:Pick<Snapshot,'trend'>){
           const points=trend.map((d,i)=>x(i)+','+y(d.value*ratio)).join(' L')
           return mode==='Histogrammes'?trend.map((d,i)=>
             <motion.rect key={label+i} x={x(i)+(j-visible.length/2)*15} width="12" rx="3" fill={color}
-              initial={reduced?false:{height:0,y:264}} animate={{height:264-y(d.value*ratio),y:y(d.value*ratio)}} transition={{delay:i*.04,duration:.45}}/>):
+              initial={reduced||typeof window==="undefined"?false:{height:0,y:264}} animate={{height:264-y(d.value*ratio),y:y(d.value*ratio)}} transition={{delay:i*.04,duration:.45}}/>):
             <motion.path key={label} d={'M'+points+(mode==='Surfaces'?' L580,264 L100,264 Z':'')} stroke={color} strokeWidth="3" fill={mode==='Surfaces'?color:'none'} fillOpacity=".12" initial={{pathLength:reduced?1:0}} animate={{pathLength:1}}/>
         })}
         {trend.map((d,i)=><g key={d.label}>

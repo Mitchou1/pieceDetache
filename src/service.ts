@@ -17,18 +17,18 @@ export interface DashboardService {
   load(query:Query):Promise<Snapshot>
   sell(sale:Sale):Promise<void>
 }
-const sales:Sale[]=[]
+const sales:(Sale & {id:number})[]=[]
 export type Snapshot = ReturnType<typeof snapshot>
 function snapshot({depot,period}:Query){
   const sites = depot===3?[0,1,2]:[depot]
   const recent = sales.filter(s=>sites.includes(s.depot)&&period!==1)
   const factor = sites.reduce((sum,i)=>sum+[1,.7,.5][i],0)
-  const volume = Math.round(74*factor*[1,.87,3,12,140][period])
+  const volume = sites.reduce((sum,i)=>sum+Math.round(74*[1,.7,.5][i]*[1,.87,3,12,140][period]),0)
   const extra = recent.reduce((v,s)=>v+s.qty*products[s.product].price,0)
   const revenue = volume*876000+extra
   const stock = Math.round(412640800*factor)-Math.round(.71*sales.filter(s=>sites.includes(s.depot)).reduce((v,s)=>v+s.qty*products[s.product].price,0))
   const invoices = [
-    ...recent.map((s,i)=>['TC-'+(1043+i),products[s.product].name,money(s.qty*products[s.product].price),'Réglée']).reverse(),
+    ...recent.map(s=>['TC-'+s.id,products[s.product].name,money(s.qty*products[s.product].price),'Réglée']).reverse(),
     ...['Garage Horizon','Atelier Delta','Client comptoir','Parc Atlas'].map((name,i)=>
       ['FA-'+(1042-i),name,money([1250750,642300,185400,3890000][i]),['Réglée','Partielle','Réglée','Échue'][i]])
   ]
@@ -42,5 +42,13 @@ function snapshot({depot,period}:Query){
 }
 export const service:DashboardService={
   async load(query){return snapshot(query)},
-  async sell(sale){sales.push(sale)}
+  async sell(sale){
+    const {product,depot,qty}=sale
+    if(!Number.isInteger(depot)||depot<0||depot>=depots.length-1||
+       !Number.isInteger(product)||!products[product]||
+       !Number.isInteger(qty)||qty<1||qty>99){
+      throw new Error('Vente invalide')
+    }
+    sales.push({...sale,id:1043+sales.length})
+  }
 }

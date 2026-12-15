@@ -7,8 +7,8 @@ import {service,money,products,type Snapshot} from './service'
 import {Modal} from './ui'
 import './style.css'
 
-function SaleForm({site,done}:{site:number,done:()=>void}){
-  const [depot,setDepot]=useState(site===3?0:site)
+function SaleForm({site,done}:{site:number,done:(depot:number)=>void}){
+  const [depot,setDepot]=useState(site)
   const [product,select]=useState(0)
   const [qty,setQty]=useState(1)
   const [error,fail]=useState(false)
@@ -16,7 +16,7 @@ function SaleForm({site,done}:{site:number,done:()=>void}){
     e.preventDefault()
     try{
       await service.sell({depot,product,qty})
-      done()
+      done(depot)
     }catch{fail(true)}
   }}>
     <Depot depot={depot} setDepot={setDepot}/>
@@ -89,7 +89,7 @@ function App(){
       {error?<button className="field" onClick={()=>change({...query})}>Données indisponibles · Réessayer</button>:
         data?<Dashboard data={data} query={query} change={change} open={open}/>:<p>Chargement…</p>}
       {name&&data&&<Modal key={name} title={name} close={()=>open('')}>
-        {name==='Vente comptoir'?<SaleForm site={query.depot} done={()=>{open('');change({...query,period:0})}}/>:
+        {name==='Vente comptoir'?<SaleForm site={query.depot} done={depot=>{open('');change({depot,period:0})}}/>:
         <Content name={name} open={open} data={data}/>}
       </Modal>}
     </Shell>

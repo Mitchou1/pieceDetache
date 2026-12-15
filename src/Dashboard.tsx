@@ -46,14 +46,14 @@ export function Rows({rows}:{rows:string[][]}){
 }
 export function Dashboard({data,query,change,open}:{data:Snapshot,query:Query,change:(q:Query)=>void,open:Open}){
   const [configure,setConfigure]=useState(false)
-  const [hidden,hide]=useState<number[]>(JSON.parse(localStorage.widgets||'[]'))
+  const [hidden,hide]=useState<number[]>(JSON.parse(globalThis.localStorage?.widgets||'[]'))
   const cards=[
     ["Chiffre d’affaires TTC",data.revenue,'+14,2 %','vs période préc.',data.count+' factures validées','Détails','Dernières ventes',Banknote],
     ['Marge brute estimée',data.margin,'29,0 %','de taux moyen','Coût PAMP actualisé','Analyser','Analyse des marges',TrendingUp],
     ['Valeur du stock (achat)',data.stock,'2 840','références actives','19 ruptures critiques','Catalogue','Produits & Stock',Package],
     ['Reste à encaisser',data.due,'4','échéances dépassées','Dont '+money(Math.round(5180000*data.factor))+' échus','Relancer','Échéances à venir',Clock]
   ] as const
-  return <motion.main initial={{opacity:0,y:6}} animate={{opacity:1,y:0}} className="p-4 md:p-6 xl:p-8 grid gap-6 grid-cols-1">
+  return <motion.main initial={{opacity:0.85,y:6}} animate={{opacity:1,y:0}} className="p-4 md:p-6 xl:p-8 grid gap-6 grid-cols-1">
     <div className="row flex-wrap gap-4">
       <div><h1 className="text-[28px] font-bold tracking-tight">Vue d’ensemble</h1>
       <p className="text-muted">Activité de votre magasin · {date()} (Africa/Tunis)</p></div>
