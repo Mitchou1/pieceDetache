@@ -33,7 +33,7 @@ export interface ProductStock extends Located {
 }
 export const types=['INITIAL_STOCK','PURCHASE_RECEIPT','SALE','CUSTOMER_RETURN','SUPPLIER_RETURN','TRANSFER_OUT','TRANSFER_IN','INVENTORY_ADJUSTMENT','DAMAGE','LOSS','SALE_REVERSAL'] as const
 export interface StockMovement extends Located {
-  type:typeof types[number];before:number;delta:number;after:number;cost:number;user:string;at:string;reason:string;doc:string;op:string
+  type:typeof types[number];before:number;delta:number;after:number;cost:number;user:string;at:string;reason:string;doc:string;op:string;origin?:string
 }
 export interface StockReservation extends Located {qty:number;released:boolean;at:string}
 export interface ProductPriceHistory extends Entity {product:string;price:number;cost:number;at:string}

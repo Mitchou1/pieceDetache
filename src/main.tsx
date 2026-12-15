@@ -35,7 +35,7 @@ const aliases:Record<string,string>={
   'Stocks critiques':'Alertes de stock','Rupture':'Alertes de stock','Derniers mouvements':'Mouvements de stock',
   'Produits les plus vendus':'Produits et stock','Réapprovisionnement':'Alertes de stock','Prévision ruptures':'Alertes de stock',
   'Clients & garages':'Ventes & facturation','Retours & avoirs':'Ventes & facturation','Rapports & stats':sections[0],
-  'Compatibilité véhicules':'Produits et stock','Achats':'Mouvements de stock','Magasins & dépôts':'Paramètres'
+  'Stock dormant':'Produits et stock','Compatibilité véhicules':'Produits et stock','Achats':'Mouvements de stock','Magasins & dépôts':'Paramètres'
 }
 function GlobalSearch({close}:{close:()=>void}){
   const {s,site,go,show,lost}=useStore()
@@ -103,7 +103,7 @@ function App(){
     if(cart?.lines.length&&(page!==target||filter!==arg)){
       if(!await run('Panier conservé en attente',d=>hold(d,cart)))return
     }
-    const preset:Record<string,string>={'Crédits & règlements':'due','Créances clients':'due','Produits les plus vendus':'top|'+query.period,'Rupture':'Rupture','Achats':'PURCHASE_RECEIPT'}
+    const preset:Record<string,string>={'Crédits & règlements':'due','Créances clients':'due','Produits les plus vendus':'top|'+query.period,'Rupture':'Rupture','Stock dormant':'dormant','Achats':'PURCHASE_RECEIPT'}
     setFilter(arg||preset[name]||'')
     navigate(target);window.scrollTo(0,0)
   }

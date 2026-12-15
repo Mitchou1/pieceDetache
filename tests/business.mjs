@@ -319,3 +319,13 @@ test('Demandes et attributs ajoutés sans écriture de stock',()=>{
   assert.equal(api.relevant(s.demands[0]),false)
   assert.equal(s.moves.length,1)
 })
+test('Retour fournisseur tracé au coût d’origine, sans dépassement',()=>{
+  const {s,p,row,stock}=setup()
+  stock.move(a,p.id,'PURCHASE_RECEIPT',5,'Réception','BR-20',26000*scale)
+  const receipt=s.moves.at(-1)
+  stock.returnPurchase(receipt.id,5,'Article non conforme')
+  assert.equal(row.average,20000*scale)
+  assert.equal(row.qty,10)
+  assert.equal(s.moves.at(-1).origin,receipt.id)
+  assert.throws(()=>stock.returnPurchase(receipt.id,1,'Doublon'))
+})

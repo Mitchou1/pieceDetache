@@ -51,12 +51,20 @@ export function POS(){
   function put(id:string){
     try{
       const next=structuredClone(cart)
-      add(s,next,id);update(next);set('')
+      add(s,next,id);totals(next,s.products);update(next);set('')
       document.getElementById('pos-search')?.focus()
     }catch(e){error((e as Error).message)}
   }
   function edit(id:string,fields:Partial<Line>){
-    update({...cart,lines:cart.lines.map(l=>l.id===id?{...l,...fields}:l)})
+    if(fields.qty!==undefined&&(!Number.isSafeInteger(fields.qty)||fields.qty<0)){
+      error('La quantité doit être un entier positif.')
+      return
+    }
+    const next={...cart,lines:cart.lines.map(l=>l.id===id?{...l,...fields}:l)}
+    try{
+      totals(next,s.products)
+      update(next)
+    }catch{error('Montant ou quantité invalide. Vérifiez les lignes du panier.')}
   }
   async function park(next:Cart=basket(cart.site)){
     if(cart.lines.length&&!await run('Panier en attente',d=>hold(d,cart)))return
@@ -129,8 +137,8 @@ export function POS(){
           {total.lines.map((l,i)=><motion.div key={l.id} initial={{opacity:.5,x:8}} animate={{opacity:1,x:0}} className="py-3 space-y-2">
             <div className="row"><b>{l.name}</b><button className="link" onClick={()=>update({...cart,lines:cart.lines.filter(x=>x.id!==l.id)})}>Retirer</button></div>
             <div className="grid grid-cols-3 gap-2 caption">
-              <label>Qté<QuantityInput id={i===0?'pos-qty':undefined} min="1" n={l.qty} set={n=>edit(l.id,{qty:Math.min(1000,Math.max(0,Math.floor(n||0)))})}/></label>
-              <label>Prix TTC<CurrencyInput n={l.price} set={n=>edit(l.id,{price:Math.min(1e9,Math.max(0,n||0))})}/></label>
+              <label>Qté<QuantityInput id={i===0?'pos-qty':undefined} min="1" n={l.qty} set={n=>edit(l.id,{qty:n||0})}/></label>
+              <label>Prix TTC<CurrencyInput n={l.price} set={n=>edit(l.id,{price:n||0})}/></label>
               <label>Remise %<QuantityInput n={l.discount} step=".01" set={n=>edit(l.id,{discount:Math.min(100,Math.max(0,n||0))})}/></label>
             </div>
             <div className="row"><button className="link" disabled={!find(s.products,l.product).pro} onClick={()=>edit(l.id,{price:find(s.products,l.product).pro})}>Tarif pro</button>{money(l.total)}</div>

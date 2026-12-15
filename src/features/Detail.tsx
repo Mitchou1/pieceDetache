@@ -20,7 +20,7 @@ export function Detail({id,close}:{id:string;close:()=>void}){
   const {s,site,siteChange,go,run,lost,busy}=useStore()
   const p=find(s.products,id)
   const [w,pick]=useState(site||s.sites[0].id),[mode,set]=useState(''),[qty,amount]=useState(1),[unit,price]=useState(cost(p))
-  const [reason,note]=useState(''),[doc,ref]=useState('')
+  const [reason,note]=useState(''),[doc,ref]=useState(''),[origin,purchase]=useState('')
   const b=balance(s,w,id)
   const history=s.moves.filter(m=>m.product===id&&m.site===w)
   const purchases=history.filter(m=>m.type==='PURCHASE_RECEIPT')
@@ -32,6 +32,7 @@ export function Detail({id,close}:{id:string;close:()=>void}){
     if(await run('Opération enregistrée',(draft,op)=>{
       const engine=new StockService(draft,op)
       if(mode==='reserve')engine.reserve(w,id,qty)
+      else if(mode==='SUPPLIER_RETURN'&&origin)engine.returnPurchase(origin,qty,reason)
       else engine.move(w,id,mode as StockMovement['type'],mode==='INVENTORY_ADJUSTMENT'?qty-b.qty:mode==='PURCHASE_RECEIPT'?qty:-qty,
         reason,doc||op,mode==='PURCHASE_RECEIPT'?unit*scale:undefined)
     })){set('');note('');ref('')}
@@ -45,7 +46,7 @@ export function Detail({id,close}:{id:string;close:()=>void}){
       <p>{p.description}</p>
       {s.sites.map(d=><div className="row flex-wrap" key={d.id}><b>{d.name}</b><span className="caption">{locationText(balance(s,d.id,id).location)}</span><StockIndicator row={balance(s,d.id,id)}/></div>)}
     </div>
-    <div className="tools"><WarehouseSelector value={w} set={pick}/>
+    <div className="tools"><WarehouseSelector value={w} set={v=>{pick(v);purchase('')}}/>
       <button className="primary" disabled={!p.active} onClick={()=>{siteChange(w);go('Vente comptoir',id)}}>Vendre</button>
       {Object.entries(actions).map(([k,v])=><button key={k} className="secondary" onClick={()=>{set(k);amount(k==='INVENTORY_ADJUSTMENT'?b.qty:1)}}>{v}</button>)}
       <button className="secondary" onClick={()=>{siteChange(w);go('Transferts dépôts',id)}}>Transférer</button>
@@ -57,8 +58,12 @@ export function Detail({id,close}:{id:string;close:()=>void}){
     {mode&&<div className="card p-4 space-y-3"><h2>{actions[mode as keyof typeof actions]}</h2>
       <div className="formgrid"><label>{mode==='INVENTORY_ADJUSTMENT'?'Nouveau stock physique':'Quantité'}<QuantityInput n={qty} set={amount}/></label>
         {mode==='PURCHASE_RECEIPT'&&<label>Coût unitaire HT<CurrencyInput n={unit} set={price}/></label>}
+        {mode==='SUPPLIER_RETURN'&&<label>Réception d’origine<select className="field" value={origin} onChange={e=>purchase(e.target.value)}>
+          <option value="">Non identifiée · PAMP actuel</option>
+          {purchases.map(m=><option key={m.id} value={m.id}>{m.doc} · {stamp(m.at)} · {money(value(1,m.cost))}</option>)}
+        </select></label>}
         {mode!=='reserve'&&<><label>Motif obligatoire<input className="field" value={reason} onChange={e=>note(e.target.value)}/></label>
-          <label>Document (automatique si vide)<input className="field" value={doc} onChange={e=>ref(e.target.value)}/></label></>}
+          {!(mode==='SUPPLIER_RETURN'&&origin)&&<label>Document (automatique si vide)<input className="field" value={doc} onChange={e=>ref(e.target.value)}/></label>}</>}
       </div><button className="primary" disabled={busy} onClick={validate}>Valider</button></div>}
     {s.reservations.filter(r=>r.product===id&&r.site===w&&!r.released).map(r=><button key={r.id} className="secondary" onClick={()=>run('Réservation libérée',(d,op)=>new StockService(d,op).release(r.id))}>Libérer {r.qty} · {stamp(r.at)}</button>)}
     <div className="rounded-xl bg-carbon text-white p-5 space-y-2"><h2>Analyse intelligente · règles locales</h2>

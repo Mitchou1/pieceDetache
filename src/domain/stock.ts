@@ -49,7 +49,7 @@ export class StockService {
     const {zone,rack,shelf,bin}=location
     Object.assign(row,{min,max,order,safety,location:{...row.location,zone,rack,shelf,bin}})
   }
-  move(site:string,product:string,type:StockMovement['type'],delta:number,reason:string,doc=this.op,unit?:number){
+  move(site:string,product:string,type:StockMovement['type'],delta:number,reason:string,doc=this.op,unit?:number,origin?:string){
     const row=balance(this.s,site,product)
     integer(Math.abs(delta),1)
     check(reason.trim()&&doc,'Motif et document obligatoires')
@@ -63,10 +63,21 @@ export class StockService {
       const weighted=BigInt(before)*BigInt(row.average)+BigInt(delta)*BigInt(price)
       row.average=Number((weighted+BigInt(Math.floor(after/2)))/BigInt(after))
     }
+    if(type==='SUPPLIER_RETURN'&&origin&&after){
+      const remaining=BigInt(before)*BigInt(row.average)+BigInt(delta)*BigInt(price)
+      check(remaining>=0n,'Coût résiduel négatif. Vérifiez la réception d’origine.')
+      row.average=Number((remaining+BigInt(Math.floor(after/2)))/BigInt(after))
+    }
     value(after,row.average)
     row.qty=after
     row.version++
-    this.s.moves.push({...entity(),site,product,type,delta,before,after,reason,doc,user,at:this.at,op:this.op,cost:price})
+    this.s.moves.push({...entity(),site,product,type,delta,before,after,reason,doc,user,at:this.at,op:this.op,cost:price,origin})
+  }
+  returnPurchase(id:string,qty:number,reason:string){
+    const m=find(this.s.moves,id)
+    const returned=sum(this.s.moves.filter(r=>r.origin===id),r=>-r.delta)
+    check(m.type==='PURCHASE_RECEIPT'&&integer(qty,1)<=m.delta-returned,'Retour supérieur à la réception restante')
+    this.move(m.site,m.product,'SUPPLIER_RETURN',-qty,reason,m.doc,m.cost,id)
   }
   reserve(site:string,product:string,qty:number){
     const b=balance(this.s,site,product)

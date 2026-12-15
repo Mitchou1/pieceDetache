@@ -16,7 +16,8 @@ export function Catalog(){
   const {s,site,siteChange,filter,show,run,lost}=useStore()
   const [q,set]=useState(''),[create,edit]=useState(false),[upload,wizard]=useState(false),[full,expand]=useState(false)
   const top=filter.startsWith('top|')
-  const [state,choose]=useState(top?'':filter||'Actif'),[cat,category]=useState(''),[sub,child]=useState(''),[brand,mark]=useState(''),[supplier,source]=useState('')
+  const dormant=filter==='dormant'
+  const [state,choose]=useState(top||dormant?'':filter||'Actif'),[cat,category]=useState(''),[sub,child]=useState(''),[brand,mark]=useState(''),[supplier,source]=useState('')
   const [noPhoto,photos]=useState(false),[idle,sleep]=useState(false),[limits,bounds]=useState(['','','',''])
   const [mode,switchMode]=useState(localStorage.view||'Détaillé'),[selected,select]=useState<string[]>([])
   const [hidden,hide]=useState<string[]>(JSON.parse(localStorage.columns||'["OEM","Fournisseur","Réservé","TVA","Achat HT","PAMP","Vente HT","Valeur","Marge"]'))
@@ -24,7 +25,7 @@ export function Catalog(){
   type Row=typeof rows[number]
   const active=rows.filter(p=>p.active)
   const map=new Map(rows.map(p=>[p.id,p]))
-  const moved=new Set(s.moves.filter(m=>!site||m.site===site).map(m=>m.product))
+  const moved=new Set(s.moves.filter(m=>(!site||m.site===site)&&(!dormant||Date.parse(m.at)>Date.now()-90*86400000)).map(m=>m.product))
   const sold=new Map<string,number>()
   if(top)for(const sale of s.sales){
     if(sale.voided||site&&sale.site!==site||!inPeriod(sale.at,+filter.split('|')[1]))continue
@@ -32,7 +33,7 @@ export function Catalog(){
   }
   const results=search(s,q,site).map(({p,rank})=>({...map.get(p.id)!,rank})).filter(p=>
     (!top||sold.get(p.id))&&(!state||(state==='Inactif'?!p.active:p.active&&(state==='Actif'||status(p.b)===state)))&&(!cat||p.category===cat)&&(!sub||sub===p.sub)&&(!brand||p.brand===brand)&&
-    (!supplier||p.offers.some(o=>o.supplier===supplier))&&(!noPhoto||!p.image)&&(!idle||!moved.has(p.id))&&
+    (!supplier||p.offers.some(o=>o.supplier===supplier))&&(!noPhoto||!p.image)&&(!idle&&!dormant||!moved.has(p.id))&&(!dormant||p.b.qty>0)&&
     (!limits[0]||p.price>=+limits[0]*1000)&&(!limits[1]||p.price<=+limits[1]*1000)&&(!limits[2]||margin(p)>=+limits[2])&&(!limits[3]||margin(p)<=+limits[3]))
   if(top&&!q)results.sort((a,b)=>sold.get(b.id)!-sold.get(a.id)!)
   const checked=results.filter(p=>selected.includes(p.id))
@@ -57,6 +58,7 @@ export function Catalog(){
       <button className="secondary" onClick={()=>wizard(true)}>Importer</button><ExportMenu rows={results} site={site}/>
       <button className="primary" onClick={()=>edit(true)}>+ Nouveau produit</button>
     </PageHeader>
+    {dormant&&<p>Stock dormant · Quantité physique positive sans mouvement depuis 90 jours</p>}
     {top&&<p>Classement des ventes nettes sur la période du tableau de bord</p>}
     <div className="stats">
       <StatCard name="Références actives" value={active.length} click={()=>choose('Actif')}/>
