@@ -46,7 +46,7 @@ test('Vente locale, historique et isolation des dépôts',async()=>{
 test('Rendu React du shell, des indicateurs et des graphiques',async()=>{
   const data=await service.load(query)
   const html=renderToStaticMarkup(h(Shell,{depot:0},h(Dashboard,{query,data})))
-  for(const label of ['Tableau de bord','Nouvelle vente','Vue d’ensemble','Marge brute réalisée','Histogrammes','Dernières ventes','Échéances à venir','Stocks critiques','Simulation']){
+  for(const label of ['Tableau de bord','Nouvelle vente','Vue d’ensemble','Marge brute réalisée','Histogrammes','Dernières ventes','Créances clients','Stocks critiques','Simulation']){
     assert.ok(html.includes(label),label)
   }
   assert.equal(html.match(/<article/g).length,12)

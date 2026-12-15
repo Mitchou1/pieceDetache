@@ -39,7 +39,8 @@ export function seed():State{
     add(s,c,p.id)
     c.customer=s.customers[i%50].id
     checkout(s,uid(),c,[{...entity(),method:methods[i%5],amount:p.price}],at)
-    if(i<60)demand(s,{site,product:i%6===1?'':p.id,name:i%6===1?'REF-X'+i:p.name,qty:1+i%3,reason:reasons[i%6],
+    const requested=i%6===0?s.products.find(x=>balance(s,site,x.id).qty===0)??p:p
+    if(i<60)demand(s,{site,product:i%6===1?'':requested.id,name:i%6===1?'REF-X'+i:requested.name,qty:1+i%3,reason:reasons[i%6],
       vehicle:'',alternative:'',result:i%7?'Ouverte':'Récupérée'},at)
   }
   return s

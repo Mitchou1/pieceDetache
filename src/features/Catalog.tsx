@@ -4,8 +4,9 @@ import {useStore} from '../workspace'
 import {type Product,label,find} from '../domain/model'
 import {search} from '../domain/search'
 import {locationText} from '../domain/catalog'
-import {atSite,available,status,value} from '../domain/stock'
-import {margin,net,sum} from '../domain/finance'
+import {atSite,available,status,value,productValue} from '../domain/stock'
+import {margin,net,sum,discount} from '../domain/finance'
+import {inPeriod} from '../domain/report'
 import {money} from '../service'
 import {ProductForm,Select} from './ProductForm'
 import {labels} from './Detail'
@@ -14,7 +15,8 @@ import {ExportMenu,ImportWizard} from './Import'
 export function Catalog(){
   const {s,site,siteChange,filter,show,run,lost}=useStore()
   const [q,set]=useState(''),[create,edit]=useState(false),[upload,wizard]=useState(false),[full,expand]=useState(false)
-  const [state,choose]=useState(filter||'Actif'),[cat,category]=useState(''),[sub,child]=useState(''),[brand,mark]=useState(''),[supplier,source]=useState('')
+  const top=filter.startsWith('top|')
+  const [state,choose]=useState(top?'':filter||'Actif'),[cat,category]=useState(''),[sub,child]=useState(''),[brand,mark]=useState(''),[supplier,source]=useState('')
   const [noPhoto,photos]=useState(false),[idle,sleep]=useState(false),[limits,bounds]=useState(['','','',''])
   const [mode,switchMode]=useState(localStorage.view||'Détaillé'),[selected,select]=useState<string[]>([])
   const [hidden,hide]=useState<string[]>(JSON.parse(localStorage.columns||'["OEM","Fournisseur","Réservé","TVA","Achat HT","PAMP","Vente HT","Valeur","Marge"]'))
@@ -23,17 +25,23 @@ export function Catalog(){
   const active=rows.filter(p=>p.active)
   const map=new Map(rows.map(p=>[p.id,p]))
   const moved=new Set(s.moves.filter(m=>!site||m.site===site).map(m=>m.product))
+  const sold=new Map<string,number>()
+  if(top)for(const sale of s.sales){
+    if(sale.voided||site&&sale.site!==site||!inPeriod(sale.at,+filter.split('|')[1]))continue
+    for(const l of sale.lines)sold.set(l.product,(sold.get(l.product)||0)+l.qty-l.returned)
+  }
   const results=search(s,q,site).map(({p,rank})=>({...map.get(p.id)!,rank})).filter(p=>
-    (!state||(state==='Inactif'?!p.active:p.active&&(state==='Actif'||status(p.b)===state)))&&(!cat||p.category===cat)&&(!sub||sub===p.sub)&&(!brand||p.brand===brand)&&
+    (!top||sold.get(p.id))&&(!state||(state==='Inactif'?!p.active:p.active&&(state==='Actif'||status(p.b)===state)))&&(!cat||p.category===cat)&&(!sub||sub===p.sub)&&(!brand||p.brand===brand)&&
     (!supplier||p.offers.some(o=>o.supplier===supplier))&&(!noPhoto||!p.image)&&(!idle||!moved.has(p.id))&&
     (!limits[0]||p.price>=+limits[0]*1000)&&(!limits[1]||p.price<=+limits[1]*1000)&&(!limits[2]||margin(p)>=+limits[2])&&(!limits[3]||margin(p)<=+limits[3]))
+  if(top&&!q)results.sort((a,b)=>sold.get(b.id)!-sold.get(a.id)!)
   const checked=results.filter(p=>selected.includes(p.id))
   const toggle=(p:Product)=><input type="checkbox" aria-label={'Sélection '+p.ref} checked={selected.includes(p.id)} onChange={e=>select(e.target.checked?[...selected,p.id]:selected.filter(x=>x!==p.id))}/>
   const fields:Record<string,(p:Row)=>string|number>={
     OEM:p=>p.references.filter(r=>r.kind==='OEM').map(r=>r.value).join(', '),Marque:p=>label(s.brands,p.brand),Catégorie:p=>label(s.categories,p.category),
     Fournisseur:p=>label(s.suppliers,(p.offers.find(o=>o.preferred)||p.offers[0])?.supplier),
     Emplacement:p=>site?locationText(p.b.location):'Multi-dépôt',Physique:p=>p.b.qty,Réservé:p=>p.b.reserved,Disponible:p=>available(p.b),Seuil:p=>p.b.min,
-    'Achat HT':p=>p.gross,PAMP:p=>value(1,p.b.average),'Vente HT':p=>net(p.price,p.vat),TVA:p=>p.vat,'Vente TTC':p=>p.price,Marge:margin,Valeur:p=>value(p.b.qty,p.b.average)
+    'Achat HT':p=>discount(p.gross,p.discount),PAMP:p=>value(1,p.b.average),'Vente HT':p=>net(p.price,p.vat),TVA:p=>p.vat,'Vente TTC':p=>p.price,Marge:margin,Valeur:p=>productValue(s,site,p.id)
   }
   const cols:Column<Row>[]=[
     {name:'Choix',cell:toggle},{name:'Photo',cell:p=><ProductThumbnail p={p}/>},
@@ -43,14 +51,16 @@ export function Catalog(){
     {name:'Statut',sort:p=>status(p.b),cell:p=><StatusBadge>{p.active?status(p.b):'Inactif'}</StatusBadge>},
     {name:'Actions',cell:p=><div className="tools"><button className="link" onClick={()=>show(p.id)}>Fiche</button>{!available(p.b)&&<button className="link" onClick={()=>lost(p.id)}>Demande</button>}</div>}
   ]
+  if(top)cols.splice(4,0,{name:'Unités vendues',cell:p=>sold.get(p.id)})
   return <main className={'page '+(full?'focus-mode':'')}>
     <PageHeader title="Produits et stock">
       <button className="secondary" onClick={()=>wizard(true)}>Importer</button><ExportMenu rows={results} site={site}/>
       <button className="primary" onClick={()=>edit(true)}>+ Nouveau produit</button>
     </PageHeader>
+    {top&&<p>Classement des ventes nettes sur la période du tableau de bord</p>}
     <div className="stats">
       <StatCard name="Références actives" value={active.length} click={()=>choose('Actif')}/>
-      <StatCard name="Valeur du stock" value={money(sum(rows,p=>value(p.b.qty,p.b.average)))}/>
+      <StatCard name="Valeur du stock" value={money(sum(rows,p=>productValue(s,site,p.id)))}/>
       {['Disponible','Critique','Rupture'].map(name=><StatCard key={name} name={name} value={active.filter(p=>status(p.b)===name).length} click={()=>choose(name)}/>)}
     </div>
     <FilterBar>

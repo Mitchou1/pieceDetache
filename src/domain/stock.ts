@@ -3,7 +3,16 @@ import {cost,sum} from './finance'
 
 // Dix-millièmes de millime pour le coût moyen et les coûts figés des lignes.
 export const scale=10000
-export const value=(q:number,average:number)=>Math.round(q*average/scale)
+export function value(q:number,average:number){
+  const total=BigInt(integer(Math.abs(q)))*BigInt(integer(average))
+  return Math.sign(q)*integer(Number((total+BigInt(scale/2))/BigInt(scale)))
+}
+export function productValue(s:State,site:string,id:string){
+  return sum(s.sites.filter(w=>!site||site===w.id),w=>{
+    const row=balance(s,w.id,id)
+    return value(row.qty,row.average)
+  })
+}
 export const available=(b:ProductStock)=>b.qty-b.reserved
 export const status=(b:ProductStock)=>!available(b)?'Rupture':available(b)<=Math.max(b.min,b.safety)?'Critique':'Disponible'
 export const balance=(s:State,site:string,product:string)=>{
@@ -54,6 +63,7 @@ export class StockService {
       const weighted=BigInt(before)*BigInt(row.average)+BigInt(delta)*BigInt(price)
       row.average=Number((weighted+BigInt(Math.floor(after/2)))/BigInt(after))
     }
+    value(after,row.average)
     row.qty=after
     row.version++
     this.s.moves.push({...entity(),site,product,type,delta,before,after,reason,doc,user,at:this.at,op:this.op,cost:price})

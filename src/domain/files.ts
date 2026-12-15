@@ -1,5 +1,5 @@
 import {zipSync,unzipSync,strToU8,strFromU8} from 'fflate'
-import {check,type State,type Product} from './model'
+import {check,find,type State,type Product} from './model'
 import {blank,normalize,saveProduct} from './catalog'
 import {StockService} from './stock'
 
@@ -72,6 +72,7 @@ export function download(rows:string[][],name:string,excel=false){
 }
 export const headers=['Référence','Désignation','Code-barres','Achat HT','Vente TTC','TVA','Stock initial','Marque','Catégorie','Fabricant','Alias']
 export function importRows(s:State,op:string,site:string,rows:string[][],mapping:number[],update:boolean){
+  find(s.sites,site)
   const rejected:string[][]=[]
   let added=0,updated=0,ignored=0
   const engine=new StockService(s,op)
@@ -82,7 +83,10 @@ export function importRows(s:State,op:string,site:string,rows:string[][],mapping
       if(old&&!update){ignored++;continue}
       const p:Product=structuredClone(old||blank(s))
       p.ref=ref
-      const decimal=(v:string)=>Number(v.replace(',','.'))
+      const decimal=(v:string)=>{
+        check(!v||/^\d+([.,]\d{1,3})?$/.test(v),'Nombre invalide')
+        return Number(v.replace(',','.'))
+      }
       if(name)p.name=name
       if(barcode)p.barcode=barcode
       if(buy)p.gross=Math.round(decimal(buy)*1000)
@@ -93,8 +97,9 @@ export function importRows(s:State,op:string,site:string,rows:string[][],mapping
       if(manufacturer)p.manufacturer=manufacturer
       if(aliases)p.aliases=aliases
       const opening=decimal(qty)
-      check(Number.isSafeInteger(opening)&&opening>=0,'Stock initial invalide')
+      check(Number.isSafeInteger(opening)&&opening>=0&&opening<=1000000,'Stock initial invalide')
       check(!old||!qty,'Stock existant protégé. Désassociez la colonne stock.')
+      check(opening*p.gross<Number.MAX_SAFE_INTEGER,'Valorisation trop élevée')
       saveProduct(s,p)
       engine.prepare(p)
       if(opening)engine.move(site,p.id,'INITIAL_STOCK',opening,'Ouverture par import',op)

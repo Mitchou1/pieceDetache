@@ -30,7 +30,7 @@ const pages:Record<string,React.ComponentType>={
   'Catégories et marques':Taxonomy,'Alertes de stock':Alerts,Paramètres:Settings
 }
 const aliases:Record<string,string>={
-  'Dernières ventes':'Ventes & facturation','Échéances à venir':'Crédits & règlements','Analyse des marges':'Ventes & facturation',
+  'Dernières ventes':'Ventes & facturation','Créances clients':'Crédits & règlements','Analyse des marges':'Ventes & facturation',
   'Stocks critiques':'Alertes de stock','Rupture':'Alertes de stock','Derniers mouvements':'Mouvements de stock',
   'Produits les plus vendus':'Produits et stock','Réapprovisionnement':'Alertes de stock','Prévision ruptures':'Alertes de stock',
   'Clients & garages':'Ventes & facturation','Retours & avoirs':'Ventes & facturation','Rapports & stats':sections[0],
@@ -97,7 +97,7 @@ function App(){
     const target=aliases[name]||name
     open('');select('');error('')
     if(target!==sections[0]&&!pages[target]){open(target);return}
-    const preset:Record<string,string>={'Crédits & règlements':'due','Rupture':'Rupture','Achats':'PURCHASE_RECEIPT'}
+    const preset:Record<string,string>={'Crédits & règlements':'due','Créances clients':'due','Produits les plus vendus':'top|'+query.period,'Rupture':'Rupture','Achats':'PURCHASE_RECEIPT'}
     setFilter(arg||preset[name]||'')
     navigate(target);window.scrollTo(0,0)
   }

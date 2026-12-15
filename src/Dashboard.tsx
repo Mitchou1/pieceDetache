@@ -6,7 +6,7 @@ import {Depot,type Open} from './Shell'
 import {Modal} from './ui'
 import {date,money,depots,periods,type Query,type Snapshot} from './service'
 
-const widgets=['Indicateurs KPI','Graphique & Assistant IA','Ventes, top produits & stocks critiques','Mouvements, demandes & échéances']
+const widgets=['Indicateurs KPI','Graphique & Assistant IA','Ventes, top produits & stocks critiques','Mouvements, demandes & créances']
 export function recommendations(data:Snapshot){
   return [
     ['Stocks',data.missing+' références en rupture','Voir les alertes','Rupture'],

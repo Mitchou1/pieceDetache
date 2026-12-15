@@ -1,7 +1,7 @@
 import {day,label,type State} from './model'
 import {realized,turnover} from './sales'
 import {sum,ratio,percent} from './finance'
-import {alerts,value,atSite} from './stock'
+import {alerts,value,productValue} from './stock'
 
 export function inPeriod(at:string,period:number){
   const today=day(),d=day(at)
@@ -45,10 +45,10 @@ export function report(s:State,site:string,period:number){
     'Stocks critiques':issues.map(a=>[label(s.products,a.product),'Disponible · '+a.available,a.status]),
     'Derniers mouvements':moves.slice(-4).reverse().map(m=>[label(s.products,m.product),m.type,String(m.delta)]),
     'Demandes non satisfaites':demands.map(d=>[d.name,d.reason,d.qty+' u.']),
-    'Échéances à venir':credits.map(v=>[label(s.customers,v.customer),v.number+' · Sans échéance fixée',money(v.due)])
+    'Créances clients':credits.map(v=>[label(s.customers,v.customer),v.number+' · Sans échéance fixée',money(v.due)])
   }
   const breakdown=s.categories.filter(c=>!c.parent).map(c=>[c.name,'Valeur physique',money(sum(s.products.filter(p=>p.category===c.id),p=>{
-    const b=atSite(s,site,p.id);return value(b.qty,b.average)
+    return productValue(s,site,p.id)
   }))])
   return {revenue,stock,margin,rate:percent(margin,ht),due:sum(credits,v=>v.due),credits:credits.length,issues:issues.length,missing,
     critical:issues.length-missing,active:s.products.filter(p=>p.active).length,count:sales.length,trend,panels,invoices,breakdown,moving,
