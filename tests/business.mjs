@@ -261,3 +261,61 @@ test('Clôture avec retour physique du reliquat au dépôt de départ',()=>{
   assert.equal(report(s,a,0).moving,0)
   assert.throws(()=>api.returnTransit(s,uid(),t.id,'Doublon'))
 })
+test('Parcours continu de la création à la clôture et à la relecture',()=>{
+  let state=structuredClone(base)
+  let id,transferId
+  const write=(name,fn)=>{state=transact(state,state.revision,uid(),name,fn)}
+  write('Création',(d,op)=>{
+    const p=create(d,'T-007')
+    id=p.id
+    const row=balance(d,a,id)
+    new StockService(d,op).configure(a,id,{...row,location:{...row.location,zone:'B',bin:'12'}})
+  })
+  write('Réception',(d,op)=>new StockService(d,op).move(a,id,'PURCHASE_RECEIPT',10,'Bon réception','BR-1',20000*scale))
+  assert.equal(search(state,'t007',a)[0].p.id,id)
+  assert.equal(search(state,'B12',a)[0].p.id,id)
+  write('Vente',(d,op)=>{
+    const cart=basket(a)
+    add(d,cart,id)
+    checkout(d,op,cart,[payment(35700)])
+  })
+  assert.equal(report(state,a,0).stock,180000)
+  write('Préparation',d=>{transferId=transfer(d,a,b,{[id]:3}).id})
+  write('Prêt',(d,op)=>dispatch(d,op,transferId,'Prêt'))
+  write('Envoi',(d,op)=>dispatch(d,op,transferId,'Expédier'))
+  assert.equal(report(state,'',0).moving,3)
+  write('Réception',(d,op)=>receive(d,op,transferId,{[id]:3}))
+  write('Comptage',(d,op)=>{
+    const count=countSession(d,b,[id],false)
+    count.items[0].actual=2
+    count.items[0].reason='Manquant confirmé'
+    saveCount(d,op,count,true)
+  })
+  write('Demande',d=>api.demand(d,{name:'T-007',product:id,reason:api.reasons[0],qty:5,site:b,result:'Ouverte',vehicle:'',alternative:''}))
+  const final=structuredClone(state)
+  assert.equal(final.audit.length,9)
+  assert.equal(balance(final,b,id).qty,2)
+  assert.equal(balance(final,a,id).qty,6)
+  const summary=report(final,'',0)
+  assert.equal(summary.stock,160000);assert.equal(summary.open,1)
+  assert.equal(summary.revenue,35700);assert.equal(summary.margin,10000)
+})
+test('Import sélectif, mise à jour sans variation physique, lignes rejetées',()=>{
+  const {s,p,row}=setup()
+  const mapping=headers.map((_,i)=>i)
+  mapping[1]=-1
+  const result=importRows(s,uid(),a,[[p.ref,'Ignoré','','','42,5'],['NEW','Ne pas créer']],mapping,true,false)
+  assert.equal(result.updated,1);assert.equal(result.ignored,1)
+  assert.equal(row.qty,10);assert.equal(s.moves.length,1)
+  assert.equal(s.products[0].name,p.name);assert.equal(s.products[0].price,42500)
+  const rejected=importRows(s,uid(),a,[['X1','Invalide','','','12.35','','-1']],headers.map((_,i)=>i),false)
+  assert.equal(rejected.rejected.length,1);assert.equal(s.products.length,1)
+})
+test('Demandes et attributs ajoutés sans écriture de stock',()=>{
+  const {s,p}=setup()
+  api.classify(s,'Attribut','Matière',p.category)
+  assert.ok(s.categories[0].attributes.includes('Matière'))
+  api.demand(s,{name:p.name,product:p.id,reason:api.reasons[2],qty:100,site:a,result:'Ouverte',vehicle:'',alternative:''})
+  assert.equal(api.relevant(s.demands[0]),false)
+  assert.equal(s.moves.length,1)
+})

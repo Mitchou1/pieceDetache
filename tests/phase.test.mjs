@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {readFileSync,readdirSync,mkdtempSync,writeFileSync,rmSync} from 'node:fs'
+import {readFileSync,mkdtempSync,writeFileSync,rmSync} from 'node:fs'
 import {createElement as h} from 'react'
 import {renderToStaticMarkup} from 'react-dom/server'
 import {build} from 'vite'
@@ -53,7 +53,7 @@ test('Rendu React du shell, des indicateurs et des graphiques',async()=>{
   assert.equal(html.match(/<rect/g).length>=24,true)
 })
 test('CSS de production pour mobile, tablette, bureau et thème sombre',()=>{
-  const file=readdirSync('dist/assets').find(name=>name.endsWith('.css'))
+  const file=readFileSync('dist/index.html','utf8').match(/assets\/([^"]+\.css)/)[1]
   const css=readFileSync('dist/assets/'+file,'utf8')
   for(const token of ['sm:grid-cols-2','lg:hidden','lg:sticky','xl:grid-cols-4','xl:grid-cols-12','dark:text-violet-300']){
     assert.ok(css.includes(token.replace(':','\\:')),token)
