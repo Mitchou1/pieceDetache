@@ -15,3 +15,50 @@ export function hold(s:State,c:Cart){
 }
 export const realized=(sale:Sale)=>sum(sale.lines,l=>ratio(l.net,l.qty-l.returned,l.qty)-value(l.qty-l.returned,l.cost))
 export const turnover=(sale:Sale)=>sum(sale.lines,l=>ratio(l.total,l.qty-l.returned,l.qty))
+export function checkout(s:State,op:string,c:Cart,payments:Payment[],at=now()){
+  check(c.company===s.company&&c.lines.length&&!s.sales.some(v=>v.id===c.id),'Panier vide ou déjà vendu')
+  find(s.sites,c.site)
+  if(c.customer)find(s.customers,c.customer)
+  const {lines,total}=totals(c,s.products)
+  integer(total,1)
+  for(const l of lines){
+    const p=find(s.products,l.product)
+    check(p.active&&l.company===s.company&&integer(l.qty,1)&&integer(l.price,1)&&l.total>=p.floor*l.qty,'Article inactif ou prix inférieur au minimum')
+  }
+  for(const p of payments)check(methods.includes(p.method)&&p.company===s.company&&integer(p.amount,1),'Règlement invalide')
+  const due=sum(payments,p=>p.method==='Crédit client'?p.amount:0)
+  const cash=sum(payments,p=>p.method==='Espèces'?p.amount:0)
+  const change=sum(payments,p=>p.amount)-total
+  check(change>=0&&change<=cash&&(!due||!change),'Montant à régler incorrect')
+  check(!due||c.customer,'Crédit interdit au client comptoir')
+  const stock=new StockService(s,op,at)
+  const number='TC-'+String(s.sales.length+1).padStart(6,'0')
+  const sale:Sale={...c,at,user,total,number,payments:structuredClone(payments),due,change,voided:false,
+    lines:lines.map(l=>{
+      const cost=balance(s,c.site,l.product).average
+      stock.move(c.site,l.product,'SALE',-l.qty,'Vente comptoir',number)
+      return {...l,cost,returned:0}
+    })}
+  if(due)find(s.customers,c.customer).balance+=due
+  s.sales.push(sale)
+  s.held=s.held.filter(h=>h.id!==c.id)
+  return sale
+}
+export function reverse(s:State,op:string,id:string,lineId?:string,quantity?:number){
+  const sale=find(s.sales,id)
+  check(!sale.voided,'Vente déjà annulée')
+  const stock=new StockService(s,op)
+  const before=turnover(sale)
+  for(const line of lineId?[find(sale.lines,lineId)]:sale.lines){
+    const left=line.qty-line.returned
+    if(!left&&!lineId)continue
+    const qty=integer(quantity??left,1)
+    check(qty<=left,'Quantité déjà retournée')
+    stock.move(sale.site,line.product,lineId?'CUSTOMER_RETURN':'SALE_REVERSAL',qty,lineId?'Retour client':'Annulation',sale.number,line.cost)
+    line.returned+=qty
+  }
+  const reduction=Math.min(sale.due,before-turnover(sale))
+  if(reduction)find(s.customers,sale.customer).balance-=reduction
+  sale.due-=reduction
+  sale.voided=!lineId||sale.lines.every(l=>l.qty===l.returned)
+}
