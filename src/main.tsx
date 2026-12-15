@@ -1,98 +1,127 @@
-import {useEffect,useState} from 'react'
+import {useEffect,useState,useMemo,useRef} from 'react'
 import {createRoot} from 'react-dom/client'
 import {MotionConfig} from 'motion/react'
-import {Shell,sections,Depot,type Open} from './Shell'
-import {Dashboard,panels,priorities,Rows} from './Dashboard'
-import {service,money,products,type Snapshot} from './service'
+import {Shell,sections} from './Shell'
+import {Dashboard,recommendations} from './Dashboard'
 import {Modal} from './ui'
+import {Context,useStore,type Workspace} from './workspace'
+import {LoadingSkeleton,ProductSearch,StockIndicator} from './components'
+import {uid,label,type State} from './domain/model'
+import {LocalRepository,type Repository} from './domain/repository'
+import {report} from './domain/report'
+import {seed} from './domain/seed'
+import {search} from './domain/search'
+import {normalize} from './domain/catalog'
+import {atSite} from './domain/stock'
+import {Detail} from './features/Detail'
+import {Catalog} from './features/Catalog'
+import {POS} from './features/POS'
+import {Sales} from './features/Payments'
+import {Movements} from './features/Movements'
+import {Transfers} from './features/Transfers'
+import {Inventory} from './features/Inventory'
+import {Demands,QuickDemand} from './features/Demands'
+import {Settings,Taxonomy,Alerts} from './features/Settings'
 import './style.css'
 
-function SaleForm({site,done}:{site:number,done:(depot:number)=>void}){
-  const [depot,setDepot]=useState(site)
-  const [product,select]=useState(0)
-  const [qty,setQty]=useState(1)
-  const [error,fail]=useState(false)
-  return <form className="grid gap-4" onSubmit={async e=>{
-    e.preventDefault()
-    try{
-      await service.sell({depot,product,qty})
-      done(depot)
-    }catch{fail(true)}
-  }}>
-    <Depot depot={depot} setDepot={setDepot}/>
-    <select aria-label="Produit" className="field" onChange={e=>select(+e.target.value)}>
-      {products.map((p,i)=><option key={p.ref} value={i}>{p.name} · {p.ref}</option>)}
-    </select>
-    <label className="row">Quantité<input className="field" type="number" min="1" max="99" required value={qty||''} onChange={e=>setQty(+e.target.value)}/></label>
-    <b>Total TTC · {money(products[product].price*qty)}</b>
-    <p className="caption">Simulation locale effacée au rechargement.</p>
-    {error&&<p role="alert">Vente indisponible. Réessayez.</p>}
-    <button disabled={depot===3} className="primary disabled:opacity-50">{depot===3?'Choisissez un dépôt':'Valider la vente'}</button>
-  </form>
+const pages:Record<string,React.ComponentType>={
+  'Produits et stock':Catalog,'Vente comptoir':POS,'Ventes & facturation':Sales,'Crédits & règlements':Sales,
+  'Mouvements de stock':Movements,'Transferts dépôts':Transfers,Inventaires:Inventory,'Demandes non satisfaites':Demands,
+  'Catégories et marques':Taxonomy,'Alertes de stock':Alerts,Paramètres:Settings
 }
-
-function Content({name,data,open}:{name:string,data:Snapshot,open:Open}){
-  const [term,search]=useState('')
-  const groups=panels(data)
-  const aliases:Record<string,string>={
-    'Ventes & facturation':'Dernières ventes','Clients & garages':'Dernières ventes',
-    'Crédits & règlements':'Échéances à venir','Réapprovisionnement':'Stocks critiques',
-    'Prévision ruptures':'Stocks critiques'
-  }
-  const rows=groups[aliases[name]||name]
-  if(rows)return <Rows rows={rows}/>
-  if(name==='Produits & Stock')return <Rows rows={products.map(p=>[p.name,p.ref,money(p.price)])}/>
-  if(name==='Assistant IA')return <><p>Suggestions de démonstration</p>{priorities.map(([,title,label,target])=>
-    <div className="my-4" key={title}>{title}<br/><button className="link" onClick={()=>open(target)}>{label} →</button></div>)}</>
-  if(name==='Analyse des marges'||name==='Rapports & stats')return <Rows rows={[
-    ['Chiffre d’affaires','TTC',money(data.revenue)],['Marge estimée','29 %',money(data.margin)]
-  ]}/>
-  if(name==='Stock dormant')return <Rows rows={[['8 références','Sans mouvement depuis 90 jours',money(4820500)]]}/>
-  if(name==='Recherche'){
-    const results=[
-      ...products.map(p=>[p.name+' · '+p.ref,'Produits & Stock']),
-      ...data.invoices.map(([id,client])=>[id+' · '+client,'Dernières ventes']),
-      ...sections.slice(1).map(s=>[s,s])
-    ].filter(([label])=>label.toLowerCase().includes(term.trim().toLowerCase()))
-    return <><input autoFocus aria-label="Recherche" className="field w-full" placeholder="Référence, pièce, facture, client, module…" value={term} onChange={e=>search(e.target.value)}/>
-      <div className="grid max-h-[50vh] overflow-auto mt-3">
-        {results.map(([label,target])=><button key={label} className="text-left hover:bg-canvas p-2" onClick={()=>open(target)}>{label}</button>)}
-        {!results.length&&'Aucun résultat. Essayez une autre référence.'}
-      </div></>
-  }
-  return <p>Module prévu après la phase de démonstration. <button className="link" onClick={()=>open('')}>Retour au tableau de bord</button></p>
+const aliases:Record<string,string>={
+  'Dernières ventes':'Ventes & facturation','Échéances à venir':'Crédits & règlements','Analyse des marges':'Ventes & facturation',
+  'Stocks critiques':'Alertes de stock','Rupture':'Alertes de stock','Derniers mouvements':'Mouvements de stock',
+  'Produits les plus vendus':'Produits et stock','Réapprovisionnement':'Alertes de stock','Prévision ruptures':'Alertes de stock',
+  'Clients & garages':'Ventes & facturation','Retours & avoirs':'Ventes & facturation','Rapports & stats':sections[0],
+  'Compatibilité véhicules':'Produits et stock','Achats':'Mouvements de stock','Magasins & dépôts':'Paramètres'
 }
-
+function GlobalSearch({close}:{close:()=>void}){
+  const {s,site,go,show,lost}=useStore()
+  const [q,set]=useState('')
+  const matches=search(s,q,site).slice(0,12)
+  return <Modal title="Recherche" close={close}>
+    <ProductSearch q={q} set={set} autoFocus/>
+    <div className="grid max-h-[52vh] overflow-auto mt-3">
+      {!matches.length&&<button className="link p-3" onClick={()=>lost('',q)}>Aucun produit · Enregistrer la demande</button>}
+      {matches.map(({p,rank})=><button key={p.id} className="text-left hover:bg-canvas p-2" onClick={()=>show(p.id)}>
+        {rank===2?'Suggestion · ':''}{p.name} · {p.ref}<div><StockIndicator row={atSite(s,site,p.id)}/></div></button>)}
+      {q&&s.sales.filter(v=>normalize(v.number+label(s.customers,v.customer)).includes(normalize(q))).slice(-6).map(v=>
+        <button className="secondary" key={v.id} onClick={()=>go('Ventes & facturation','ticket|'+v.number)}>{v.number} · {label(s.customers,v.customer)}</button>)}
+      {sections.filter(v=>normalize(v).includes(normalize(q))).map(v=><button className="text-left p-2 hover:bg-canvas" key={v} onClick={()=>go(v)}>{v}</button>)}
+    </div>
+  </Modal>
+}
 function App(){
-  const [query,change]=useState({depot:0,period:0})
-  const [data,update]=useState<Snapshot>()
-  const [name,open]=useState('')
-  const [error,fail]=useState(false)
+  const repo=useRef<Repository|null>(null)
+  const [s,load]=useState<State>(),[failure,error]=useState(''),[notice,notify]=useState('')
+  const [page,navigate]=useState(sections[0]),[filter,setFilter]=useState(''),[detail,select]=useState(''),[modal,open]=useState('')
+  const [request,ask]=useState<{id:string;text:string}>(),[query,change]=useState({depot:0,period:0})
+  const [busy,setBusy]=useState(false),lock=useRef(false)
+  const site=s?.sites[query.depot]?.id||''
+  const data=useMemo(()=>s&&report(s,site,query.period),[s,site,query.period])
   useEffect(()=>{
-    let current=true
-    fail(false)
-    service.load(query).then(result=>{if(current)update(result)},()=>{if(current)fail(true)})
-    return ()=>{current=false}
-  },[query])
+    try{
+      repo.current=new LocalRepository(seed)
+      repo.current.read().then(load).catch(e=>error(String(e)))
+    }catch(e){error(String(e))}
+  },[])
+  useEffect(()=>{
+    if(!notice)return
+    const timer=setTimeout(()=>notify(''),3500)
+    return ()=>clearTimeout(timer)
+  },[notice])
   useEffect(()=>{
     function shortcut(e:KeyboardEvent){
+      if(document.querySelector('dialog[open]'))return
       if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){
-        e.preventDefault()
-        open('Recherche')
+        e.preventDefault();open('Recherche')
       }
+      if(e.key==='Escape')select('')
     }
     window.addEventListener('keydown',shortcut)
     return ()=>window.removeEventListener('keydown',shortcut)
   },[])
-  return <MotionConfig reducedMotion="user">
-    <Shell open={open} depot={query.depot} setDepot={depot=>change({...query,depot})}>
-      {error?<button className="field" onClick={()=>change({...query})}>Données indisponibles · Réessayer</button>:
-        data?<Dashboard data={data} query={query} change={change} open={open}/>:<p>Chargement…</p>}
-      {name&&data&&<Modal key={name} title={name} close={()=>open('')}>
-        {name==='Vente comptoir'?<SaleForm site={query.depot} done={depot=>{open('');change({depot,period:0})}}/>:
-        <Content name={name} open={open} data={data}/>}
-      </Modal>}
+  if(!s||!data)return failure?<button className="secondary" onClick={()=>location.reload()}>{failure} · Réessayer</button>:<LoadingSkeleton/>
+  const run:Workspace['run']=async(title,apply,id=uid())=>{
+    if(lock.current)return false
+    lock.current=true;setBusy(true);error('')
+    try{
+      load(await repo.current!.commit(s.revision,id,title,apply))
+      notify(title)
+      return true
+    }catch(e){error((e as Error).message);return false}
+    finally{lock.current=false;setBusy(false)}
+  }
+  function go(name:string,arg=''){
+    const target=aliases[name]||name
+    open('');select('');error('')
+    if(target!==sections[0]&&!pages[target]){open(target);return}
+    const preset:Record<string,string>={'Crédits & règlements':'due','Rupture':'Rupture','Achats':'PURCHASE_RECEIPT'}
+    setFilter(arg||preset[name]||'')
+    navigate(target);window.scrollTo(0,0)
+  }
+  const global:Workspace={s,site,filter,page,go,run,busy,failure,error,
+    siteChange:id=>change({...query,depot:id?s.sites.findIndex(w=>w.id===id):3}),
+    show:id=>{open('');select(id)},
+    lost:(id='',text='')=>{open('');ask({id,text})},
+    reset:async confirmation=>{
+      try{await repo.current!.reset(s.revision,confirmation);location.reload()}catch(e){error((e as Error).message)}
+    }}
+  const Page=pages[page]
+  return <MotionConfig reducedMotion="user"><Context.Provider value={global}>
+    <Shell open={go} page={page} alerts={data.issues} company={s.settings.company} depot={query.depot} setDepot={depot=>change({...query,depot})}>
+      {Page?<Page key={page+filter}/>:<Dashboard data={data} query={query} change={change} open={name=>
+        go(name,['Ventes & facturation','Analyse des marges','Dernières ventes'].includes(name)?'period|'+query.period:'')}/>}
     </Shell>
-  </MotionConfig>
+    {detail&&<Detail key={detail} id={detail} close={()=>select('')}/>}
+    {request&&<QuickDemand {...request} close={()=>ask(undefined)}/>}
+    {modal==='Recherche'?<GlobalSearch close={()=>open('')}/>:modal&&<Modal title={modal} close={()=>open('')}>
+      {modal==='Assistant IA'?<><p>Simulation · règles locales</p>{recommendations(data).map(([,title,action,target])=>
+        <div className="my-4" key={title}>{title}<br/><button className="link" onClick={()=>go(target)}>{action} →</button></div>)}</>:
+        <p>Cette rubrique est prévue pour une prochaine phase. <button className="link" onClick={()=>open('')}>Fermer</button></p>}
+    </Modal>}
+    {(failure||notice)&&<button role={failure?'alert':'status'} onClick={()=>{error('');notify('')}} className={'fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] p-4 rounded-xl text-white '+(failure?'bg-red-700':'bg-emerald-800')}>{failure||notice} ×</button>}
+  </Context.Provider></MotionConfig>
 }
 createRoot(document.getElementById('root')!).render(<App/>)

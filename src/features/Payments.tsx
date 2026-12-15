@@ -63,7 +63,7 @@ export function Sales(){
   const [id,pick]=useState(''),[receipt,print]=useState(false),[q,set]=useState('')
   const sale=id?find(s.sales,id):null
   const [kind,period]=filter.split('|')
-  const rows=s.sales.filter(v=>(!site||v.site===site)&&(kind!=='due'||v.due>0)&&(!period||inPeriod(v.at,+period))&&
+  const rows=s.sales.filter(v=>(!site||v.site===site)&&(kind!=='due'||v.due>0)&&(kind==='ticket'?v.number===period:!period||inPeriod(v.at,+period))&&
     (v.number+' '+label(s.customers,v.customer)).toLowerCase().includes(q.toLowerCase())).reverse()
   return <main className="page"><PageHeader title={kind==='due'?'Crédits & règlements':'Ventes & facturation'}/>
     <div className="stats"><StatCard name="Chiffre d’affaires TTC" value={money(sum(rows,turnover))}/><StatCard name="Marge" value={money(sum(rows,realized))}/><StatCard name="À encaisser" value={money(sum(rows,v=>v.due))}/></div>

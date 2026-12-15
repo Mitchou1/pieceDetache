@@ -2,7 +2,8 @@ export const uid=()=>crypto.randomUUID() as string
 export const tenant='demo-tn'
 export const entity=()=>({id:uid(),company:tenant})
 export const now=()=>new Date().toISOString()
-export const day=(iso=now())=>new Date(iso).toLocaleDateString('sv-SE',{timeZone:'Africa/Tunis'})
+const calendar=new Intl.DateTimeFormat('sv-SE',{timeZone:'Africa/Tunis'})
+export const day=(iso=now())=>calendar.format(new Date(iso))
 export const stamp=(iso:string)=>new Date(iso).toLocaleString('fr-FR',{timeZone:'Africa/Tunis'})
 export const user='Équipe démo'
 export interface Entity {id:string;company:string}

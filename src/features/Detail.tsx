@@ -17,7 +17,7 @@ function Spark({data}:{data:number[]}){
     {data.map((v,i)=><circle key={i} cx={i*298/Math.max(1,data.length-1)} cy={60-v/max*57} r="2" fill="#ff5c00"><title>{v}</title></circle>)}</svg>
 }
 export function Detail({id,close}:{id:string;close:()=>void}){
-  const {s,site,go,run,lost,busy}=useStore()
+  const {s,site,siteChange,go,run,lost,busy}=useStore()
   const p=find(s.products,id)
   const [w,pick]=useState(site||s.sites[0].id),[mode,set]=useState(''),[qty,amount]=useState(1),[unit,price]=useState(cost(p))
   const [reason,note]=useState(''),[doc,ref]=useState('')
@@ -46,9 +46,9 @@ export function Detail({id,close}:{id:string;close:()=>void}){
       {s.sites.map(d=><div className="row flex-wrap" key={d.id}><b>{d.name}</b><span className="caption">{locationText(balance(s,d.id,id).location)}</span><StockIndicator row={balance(s,d.id,id)}/></div>)}
     </div>
     <div className="tools"><WarehouseSelector value={w} set={pick}/>
-      <button className="primary" disabled={!p.active} onClick={()=>go('Vente comptoir',id)}>Vendre</button>
+      <button className="primary" disabled={!p.active} onClick={()=>{siteChange(w);go('Vente comptoir',id)}}>Vendre</button>
       {Object.entries(actions).map(([k,v])=><button key={k} className="secondary" onClick={()=>{set(k);amount(k==='INVENTORY_ADJUSTMENT'?b.qty:1)}}>{v}</button>)}
-      <button className="secondary" onClick={()=>go('Transferts dépôts',id)}>Transférer</button>
+      <button className="secondary" onClick={()=>{siteChange(w);go('Transferts dépôts',id)}}>Transférer</button>
       {['Modifier','Dupliquer'].map(v=><button key={v} className="secondary" onClick={()=>set(v)}>{v}</button>)}
       <button className="secondary" onClick={()=>labels([p])}>Étiquette</button>
       <button className="secondary" onClick={()=>lost(id)}>Demande non satisfaite</button>
