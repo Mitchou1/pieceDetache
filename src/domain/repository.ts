@@ -20,11 +20,11 @@ export function transact(current:State,expected:string,id:string,action:string,a
 // Une transaction englobe lecture, contrôle de version et écriture de l’agrégat.
 export class LocalRepository implements Repository {
   private db:Promise<IDBDatabase>
-  constructor(private seed:()=>State,name='partflow-local'){
+  constructor(private seed:()=>State,name='partflow-local',private migrate?:(s:State,fresh:boolean)=>State){
     this.db=new Promise((resolve,reject)=>{
-      const request=indexedDB.open(name,1)
-      request.onupgradeneeded=()=>request.result.createObjectStore('companies')
-      request.onsuccess=()=>resolve(request.result)
+      const request=indexedDB.open(name,this.migrate?2:1)
+      request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains('companies'))request.result.createObjectStore('companies')}
+      request.onsuccess=()=>{request.result.onversionchange=()=>request.result.close();resolve(request.result)}
       request.onerror=()=>reject(request.error)
       request.onblocked=()=>reject(Error('Fermez les autres onglets puis réessayez.'))
     })
@@ -40,10 +40,12 @@ export class LocalRepository implements Repository {
       tx.onabort=()=>reject(tx.error||Error('Écriture annulée'))
       read.onsuccess=()=>{
         try{
-          const current:State=read.result??this.seed()
+          const raw:State=read.result??this.seed()
+          const current=this.migrate?this.migrate(raw,!read.result):raw
+          if(read.result&&current!==raw)store.add(raw,tenant+'-v1-'+raw.revision)
           result=change?change(current):current
           if(archive)store.add(current,tenant+'-archive-'+current.revision)
-          if(!read.result||current!==result)store.put(result,tenant)
+          if(!read.result||raw!==result)store.put(result,tenant)
         }catch(e){tx.abort();reject(e)}
       }
     })
@@ -55,7 +57,7 @@ export class LocalRepository implements Repository {
   reset(expected:string,confirmation:string){
     return this.run(s=>{
       check(s.revision===expected&&confirmation==='RÉINITIALISER','Confirmation ou version incorrecte')
-      return this.seed()
+      return this.migrate?this.migrate(this.seed(),true):this.seed()
     },true)
   }
 }
