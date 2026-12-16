@@ -1,7 +1,8 @@
 import {day,label,type State} from '../domain/model'
 import {sum,ratio,percent} from '../domain/finance'
 import {value} from '../domain/stock'
-import {age} from './ledger'
+import {turnover} from '../domain/sales'
+import {age,outstanding} from './ledger'
 import {cashSummary} from './cash'
 export interface Fact {
   site:string;date:string;user:string;party:string;product:string;ref:string;qty:number;net:number;total:number;cost:number;kind:string
@@ -72,4 +73,24 @@ export function analytics(s:State,site:string,include:(date:string)=>boolean,cat
     spending:groups(expenses,e=>label(b!.categories,e.category),e=>e.amount),
     turnover:groups(rows,e=>day(e.date).slice(0,7),e=>e.net).sort(),
     margins:groups(rows,e=>day(e.date).slice(0,7),e=>e.net-e.cost).sort()}
+}
+
+// Les tickets comptants ne génèrent pas de créance. Compléter le relevé
+// avec leur part encaissée immédiatement, sans dupliquer le crédit POS.
+export function statement(s:State,id:string,supplier:boolean){
+  const {rows,...balances}=outstanding(s,id)
+  const lines=rows.filter(r=>r.type!=='POS').map(r=>({date:r.date,ref:r.ref,
+    debit:r.credit?0:r.amount,credit:r.credit?r.amount:0,remaining:r.remaining}))
+  let billed=sum(rows.filter(r=>r.type==='Facture'),r=>r.amount)
+  let paid=sum(rows.filter(r=>r.type==='Règlement'),r=>r.amount)
+  if(!supplier)for(const sale of s.sales){
+    if(sale.customer!==id||sale.voided)continue
+    const debt=rows.find(e=>e.type==='POS'&&e.source===sale.id)
+    const debit=turnover(sale),credit=debit-(debt?.amount||0)
+    lines.push({date:sale.at,ref:sale.number,debit,credit,remaining:debt?.remaining||0})
+    billed+=debit
+    paid+=credit
+  }
+  return {...balances,lines:lines.sort((a,b)=>a.date.localeCompare(b.date)),billed,paid,
+    credits:sum(rows.filter(r=>r.type==='Avoir'),r=>r.amount)}
 }

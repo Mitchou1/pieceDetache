@@ -6,7 +6,7 @@ import {methods,find,label,day,type Payment,type State} from '../domain/model'
 import {money} from '../domain/report'
 import {sum} from '../domain/finance'
 import {PaymentAllocationService,outstanding,age,plusDays,paymentStatus} from './ledger'
-import {analytics} from './analytics'
+import {analytics,statement} from './analytics'
 import {book,party} from './parties'
 import type {AccountEntry} from './types'
 import {CustomerPicker,SupplierPicker,DocumentTimeline,DueDateIndicator,Register,PrintableDocument,PDFPreview,MoneyInput,Stats,Site,Tabs} from './shared'
@@ -53,12 +53,10 @@ export function PaymentAllocationDialog({id,supplier,initial,site,close,credit,c
 }
 export function AccountStatement({id,supplier}:{id:string;supplier:boolean}){
   const {s}=useStore()
-  const {rows,balance,debt,credit}=outstanding(s,id)
+  const {lines,balance,debt,credit,billed,paid,credits}=statement(s,id,supplier)
   const data={title:'Relevé '+(supplier?'fournisseur':'client'),subtitle:party(s,id,supplier).name+' · '+day(),headers:['Date','Document','Débit','Crédit','Reste'],
-    rows:rows.map(r=>[day(r.date),r.ref,r.credit?'':money(r.amount),r.credit?money(r.amount):'',money(r.remaining)]),
-    totals:['Total facturé '+money(sum(rows.filter(r=>['Facture','POS'].includes(r.type)),r=>r.amount)),
-      'Règlements '+money(sum(rows.filter(r=>r.type==='Règlement'),r=>r.amount)),
-      'Avoirs '+money(sum(rows.filter(r=>r.type==='Avoir'),r=>r.amount)),
+    rows:lines.map(r=>[day(r.date),r.ref,r.debit?money(r.debit):'',r.credit?money(r.credit):'',money(r.remaining)]),
+    totals:['Factures et tickets '+money(billed),'Règlements enregistrés '+money(paid),'Avoirs '+money(credits),
       'Restant '+money(debt)+' · Avances et crédits '+money(credit),'Solde net '+money(balance)]}
   return <><PrintableDocument data={data}/><PDFPreview data={data}/></>
 }

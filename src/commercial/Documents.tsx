@@ -41,16 +41,15 @@ export function Documents(){
   const [start,arg]=filter.split('|')
   const [kind,pick]=useState<Kind|''>(start in titles?start as Kind:'')
   const [status,set]=useState(''),[chosen,choose]=useState<string[]>([]),[id,inspect]=useState(start==='open'?arg:'')
-  const [editor,edit]=useState<Document>(),[payment,pay]=useState(false),[back,accept]=useState(false)
+  const [payment,pay]=useState(false),[back,accept]=useState(false)
   const rows=b.documents.filter(d=>(returns?['AV','AF'].includes(d.kind):purchase(d.kind)===buy)&&(!site||d.site===site)&&(!kind||kind===d.kind)&&
     (!status||d.status===status)&&(!arg||start!=='period'||inPeriod(d.date,+arg))).reverse()
   const doc=b.documents.find(d=>d.id===id)
   const partyId=(start in titles&&arg?arg:(buy?s.suppliers:s.customers).find(c=>c.terms?.active)?.id)||''
-  const [launched,launch]=useState(false)
-  if(!launched&&kind&&arg&&start in titles&&['DV','BC'].includes(kind)){
-    launch(true)
-    if((buy?s.suppliers:s.customers).some(x=>x.id===arg&&x.terms?.active))edit(createDocument(s,kind,site||s.sites[0].id,arg))
-  }
+  const [editor,edit]=useState<Document|undefined>(()=>{
+    if(kind&&arg&&['DV','BC'].includes(kind)&&(buy?s.suppliers:s.customers).some(x=>x.id===arg&&x.terms?.active))
+      return createDocument(s,kind,site||s.sites[0].id,arg)
+  })
   function startEditor(next:()=>Document){
     try{edit(next());inspect('');accept(false)}catch(e){error((e as Error).message)}
   }

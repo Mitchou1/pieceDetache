@@ -36,7 +36,7 @@ export function CommercialDocumentEditor({initial,close,done}:{initial:Document;
         const p=find(s.products,l.product)
         if(l.unit===net(tariff(s,p,d.party,l.qty).price,p.vat))next.unit=net(tariff(s,p,d.party,fields.qty).price,p.vat)
       }
-      if(credit){
+      if(linked&&l.source){
         const src=find(find(documents(s),l.source).lines,l.sourceLine)
         next.fees=Math.round(src.fees*fields.qty/src.qty)
       }
