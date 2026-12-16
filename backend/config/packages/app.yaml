@@ -11,3 +11,14 @@ doctrine:
 doctrine_migrations:
   migrations_paths:
     DoctrineMigrations: '%kernel.project_dir%/migrations'
+security:
+  providers:
+    local: { memory: null }
+  firewalls:
+    api:
+      stateless: true
+      access_token:
+        token_handler: App\Identity\Service\Tokens
+  access_control:
+    - { path: '^/api/v1/(health|ready)$', roles: PUBLIC_ACCESS }
+    - { path: '^/', roles: ROLE_USER }

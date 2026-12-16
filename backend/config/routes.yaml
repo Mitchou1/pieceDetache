@@ -1,0 +1,3 @@
+api:
+  resource: ../src/Shared/Api.php
+  type: attribute
