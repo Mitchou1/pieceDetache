@@ -6,7 +6,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "test": "npm run build && NODE_ENV=production node tests/phase.test.mjs && NODE_ENV=production node tests/business.mjs",
+    "test": "npm run build && NODE_ENV=production node tests/phase.test.mjs && NODE_ENV=production node tests/business.mjs && NODE_ENV=production node tests/commercial.mjs",
     "test:browser": "npm run build && node tests/dashboard.mjs",
     "demo": "vite --host 127.0.0.1 --port 5173 --strictPort --open",
     "portable": "node scripts/portable.mjs"
