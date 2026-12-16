@@ -19,3 +19,7 @@ logs:
 	docker compose logs -f
 status:
 	docker compose --profile test ps
+
+.PHONY: test-sql
+test-sql:
+	sh scripts/test-postgres.sh
