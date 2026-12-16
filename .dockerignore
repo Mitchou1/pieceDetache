@@ -1,0 +1,8 @@
+**
+!backend/
+!backend/**
+backend/vendor/
+backend/var/
+**/.env*
+**/*.key
+**/*.pem

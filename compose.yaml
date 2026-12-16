@@ -1,0 +1,47 @@
+services:
+  db: &postgres
+    image: postgres:18
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run setup}
+      POSTGRES_DB: partflow
+    volumes: [pgdata:/var/lib/postgresql]
+    networks: [private]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U postgres -d partflow"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  testdb:
+    <<: *postgres
+    profiles: [test]
+    volumes: [testdata:/var/lib/postgresql]
+  api:
+    build: {context: ., dockerfile: infrastructure/Dockerfile}
+    env_file: .env
+    environment:
+      APP_ENV: dev
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@db/partflow?serverVersion=18
+    volumes: [./backend:/app]
+    depends_on:
+      db: {condition: service_healthy}
+    networks: [private,default]
+    ports: ["127.0.0.1:8080:8000"]
+    healthcheck:
+      test: ["CMD","php","-r","exit(@file_get_contents('http://localhost:8000/api/v1/health')===false?1:0);"]
+      interval: 5s
+      retries: 15
+  redis:
+    image: redis:7-alpine
+    profiles: [cache]
+    networks: [private]
+    healthcheck:
+      test: ["CMD","redis-cli","ping"]
+  mailpit:
+    image: axllent/mailpit:v1.27
+    ports: ["127.0.0.1:8025:8025"]
+    networks: [private,default]
+volumes:
+  pgdata:
+  testdata:
+networks:
+  private: {internal: true}
