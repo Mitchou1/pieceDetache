@@ -1,3 +1,4 @@
+import {facts} from '../commercial/analytics'
 import {useState} from 'react'
 import {DataTable,PageHeader,StatCard,ProductThumbnail,StatusBadge,FilterBar,ProductSearch,WarehouseSelector,EmptyState,type Column} from '../components'
 import {useStore} from '../workspace'
@@ -27,9 +28,8 @@ export function Catalog(){
   const map=new Map(rows.map(p=>[p.id,p]))
   const moved=new Set(s.moves.filter(m=>(!site||m.site===site)&&(!dormant||Date.parse(m.at)>Date.now()-90*86400000)).map(m=>m.product))
   const sold=new Map<string,number>()
-  if(top)for(const sale of s.sales){
-    if(sale.voided||site&&sale.site!==site||!inPeriod(sale.at,+filter.split('|')[1]))continue
-    for(const l of sale.lines)sold.set(l.product,(sold.get(l.product)||0)+l.qty-l.returned)
+  if(top)for(const l of facts(s,site)){
+    if(inPeriod(l.date,+filter.split('|')[1]))sold.set(l.product,(sold.get(l.product)||0)+l.qty)
   }
   const results=search(s,q,site).map(({p,rank})=>({...map.get(p.id)!,rank})).filter(p=>
     (!top||sold.get(p.id))&&(!state||(state==='Inactif'?!p.active:p.active&&(state==='Actif'||status(p.b)===state)))&&(!cat||p.category===cat)&&(!sub||sub===p.sub)&&(!brand||p.brand===brand)&&
