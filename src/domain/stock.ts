@@ -85,9 +85,17 @@ export class StockService {
     b.reserved+=qty
     this.s.reservations.push({...entity(),site,product,qty,at:this.at,released:false})
   }
+  consume(id:string,qty:number){
+    const r=find(this.s.reservations,id)
+    check(!r.released&&integer(qty,1)<=r.qty,"Réservation insuffisante")
+    balance(this.s,r.site,r.product).reserved-=qty
+    r.qty-=qty
+    r.released=r.qty===0
+  }
   release(id:string){
     const r=find(this.s.reservations,id)
     check(!r.released,'Réservation déjà libérée')
+    check(!this.s.commerce?.documents.some(d=>d.status!=='Annulé'&&d.lines.some(l=>l.reservation===id)),'Réservation liée à une commande')
     balance(this.s,r.site,r.product).reserved-=r.qty
     r.released=true
   }
