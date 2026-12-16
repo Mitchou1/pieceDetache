@@ -44,3 +44,7 @@ Depuis **Clients & garages**, créer un garage puis un devis. Convertir le devis
 La première lecture migre la base v1 vers v2. Fermer les autres onglets avant la mise à jour. Les nouveaux exemples commerciaux sont réservés aux bases neuves ou réinitialisées volontairement. Les documents restent des simulations sans certification fiscale.
 
 [Parcours](docs/COMMERCIAL_WORKFLOWS.md) · [Facturation](docs/INVOICING_RULES.md) · [Paiements](docs/PAYMENT_RULES.md) · [Trésorerie](docs/CASH_MANAGEMENT.md) · [Retours](docs/RETURNS_RULES.md) · [Calculs](docs/FINANCIAL_CALCULATIONS.md) · [Recette](docs/PHASE_3_TESTING.md)
+
+## Phase 4A · Fondation backend
+
+Le frontend conserve IndexedDB. Pour préparer Symfony et PostgreSQL, suivre [Installation Kali](docs/backend/INSTALLATION.md), [API](docs/backend/API_REFERENCE.md) et [Tests](docs/backend/TESTING.md).

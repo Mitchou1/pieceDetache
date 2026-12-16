@@ -24,3 +24,7 @@
 ## Phase 3
 
 Passer par saveDocument, PaymentAllocationService et acceptReturn dans Repository.commit. Tester chaque conversion sur le journal, le solde et la marge. Garder la mention de démonstration sur les PDF. Vérifier la migration v1 et les trois modèles avant livraison.
+
+## Phase 4A · Fondation backend
+
+Toujours contrôler entreprise, permission et accès magasin côté serveur. Préserver les clés composites, la précision des coûts et les archives locales. Exécuter npm test et make test. Ne jamais versionner les jetons.

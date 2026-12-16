@@ -25,3 +25,7 @@ React, TypeScript, identité Industrial Intelligence, composants, thèmes, navig
 ## Phase 4 · Priorités après la démonstration commerciale
 
 Valider la reprise et la restauration sur Chromium réel, les impressions et les écrans mobiles. Séparer magasin et dépôt. Compléter les échéanciers, la réévaluation des réceptions, les échanges et les récurrences. Valider les exigences fiscales, la conservation et les droits avant tout déploiement.
+
+## Phase 4A · Fondation backend
+
+Valider Docker, Doctrine et PHPUnit avant les commandes transactionnelles 4B. La reprise de données reste en 4C.

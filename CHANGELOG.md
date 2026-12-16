@@ -22,3 +22,7 @@
 ## Phase 3 · Démonstration commerciale
 
 Tiers et tarifs, documents liés, achats, encours, chèques, sessions, dépenses et retours. Relevés avec part comptant POS, rapports Excel et PDF jsPDF. Migration IndexedDB v2. Ajout de 32 tests hors navigateur et extension du scénario Playwright.
+
+## Phase 4A · Fondation backend
+
+Ajout du noyau Symfony, de la migration PostgreSQL, de Compose, des lectures multi-entreprises, du contrôle des exports et de la CI.
