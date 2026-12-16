@@ -25,3 +25,8 @@ Un inventaire conserve la version et la quantité au démarrage. Tout mouvement 
 ## Import
 
 Une quantité peut ouvrir une nouvelle référence. L’import interdit toute modification de stock d’une fiche existante. Désassocier la colonne de stock pour les mises à jour et passer par le journal métier pour une correction justifiée. Les lignes invalides sont rejetées séparément, les lignes validées sont enregistrées ensemble.
+
+
+## Phase 3
+
+La livraison consomme la réservation et sort la quantité livrée. La réception valorise la quantité acceptée avec frais. Les factures liées conservent les mouvements des documents sources. Voir INVOICING_RULES.md pour les écarts.

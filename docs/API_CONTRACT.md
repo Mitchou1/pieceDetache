@@ -46,3 +46,19 @@ Envoyer une clé Idempotency-Key UUID par commande. La même clé et la même ch
 Succès HTTP 201 avec identifiant, numéro, totaux, lignes valorisées, règlements et versions des soldes. Erreurs structurées contenant code, message, champs et identifiant de corrélation. Prévoir 403 pour droits insuffisants, 409 pour concurrence ou disponibilité, 422 pour validation métier.
 
 Dans PostgreSQL, imposer les unicités par société pour la référence normalisée, le code-barres non vide et la clé d’opération. La référence fournisseur inclut le fournisseur dans la contrainte. Verrouiller les soldes dans un ordre stable, vérifier la révision et enregistrer documents, paiements, journal et audit dans une transaction. Ne transmettre ni fonctions JavaScript ni l’agrégat local entier. Remplacer les callbacks Repository par des commandes sérialisables dans un adaptateur HTTP dédié.
+
+
+## Phase 3
+
+Contrat proposé pour Symfony et PostgreSQL, sans serveur livré. Utiliser /v1/companies/{company}/ avec contrôle des droits et du dépôt côté serveur. Envoyer Idempotency-Key et If-Match par commande. Les montants sont des entiers en millimes, les dates civiles suivent Africa/Tunis.
+
+| Méthode | Ressource | Opération |
+|---|---|---|
+| GET | accounts/{party}/statement | Lignes paginées et soldes |
+| POST | documents/{id}/validate | Vérifier sources, reliquats et disponibilité |
+| POST | payments | Tiers, mode, montant et affectations par dette |
+| POST | returns | Facture, ligne, quantité, motif et destination |
+| POST | sessions/{id}/close | Compter par coupure et enregistrer le motif |
+| POST | cheques/{id}/transition | Contrôler le statut et compenser si nécessaire |
+
+Verrouiller soldes, lignes sources et stock dans une transaction avec journal. Unicité par entreprise de la clé de commande et du numéro par type. Rejouer la réponse initiale à contenu égal. Retourner 409 en cas de conflit, 422 pour une règle violée, 403 hors périmètre. Renvoyer les identifiants et la nouvelle révision.

@@ -17,3 +17,8 @@ Le fichier src/domain/model.ts définit les entités. Les identifiants sont des 
 IndexedDB utilise partflow-local, version 1, magasin companies. La toute première lecture sans enregistrement crée le jeu initial. La base existante est relue telle quelle. Les composants gardent les préférences de phase 1. L’ancien favori Produits & Stock est reconnu sous son nouveau nom. Les anciennes ventes étaient uniquement en mémoire, aucune base transactionnelle antérieure n’était disponible à importer.
 
 Une réinitialisation confirmée conserve l’ancien état dans companies sous une clé composée du tenant, du suffixe archive et de la révision. La restauration manuelle de cette archive ne dispose pas encore d’interface. Les archives occupent le même quota navigateur. Toute évolution du schéma doit modifier la version et prévoir une migration testée avant ouverture des nouveaux écrans.
+
+
+## Phase 3
+
+State.commerce version 2 regroupe documents, rules, entries, allocations, registers, sessions, cash, cheques, expenses et returns. Les tiers existants reçoivent terms. Les lignes référencent source et sourceLine par UUID. Les écritures portent entreprise, dépôt, utilisateur et date. Les soldes ouverts et les tranches d’âge sont calculés.

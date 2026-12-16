@@ -1,4 +1,4 @@
-# PartFlow AI · Phase 2
+# PartFlow AI · Phase 3
 
 Gestion locale de pièces automobiles, de stocks multi-dépôts et de vente au comptoir. React 19, TypeScript strict, Vite, Tailwind CSS 4, Motion, Zod et IndexedDB natif. Les ventes, règlements et tickets sont des démonstrations. Aucun service bancaire, backend Symfony ni modèle IA n’est connecté.
 
@@ -17,7 +17,7 @@ Le serveur ouvre http://127.0.0.1:5173 dans le navigateur. Garder le même profi
 - `npm test` vérifie TypeScript, génère la production et exécute les tests hors navigateur.
 - `npm run test:browser` utilise Chromium via Playwright. Définir CHROMIUM si le binaire diffère de /usr/bin/chromium.
 - `npm run build` génère dist/index.html et ses ressources. `npm run preview` sert la production.
-- `npm run portable` génère dist/PartFlow-phase-2.html sans ressources externes. Certains navigateurs limitent le stockage des fichiers locaux. Préférer le serveur pour tester les actualisations. L’ancien PartFlow.html correspond à la phase 1.
+- `npm run portable` génère dist/PartFlow-phase-3.html sans ressources externes. Certains navigateurs limitent le stockage des fichiers locaux. Préférer le serveur pour tester les actualisations. L’ancien PartFlow.html correspond à la phase 1.
 
 ## Premier essai
 
@@ -35,3 +35,12 @@ Les paramètres permettent une réinitialisation explicite avec archivage local.
 ## Documentation
 
 [Architecture](docs/ARCHITECTURE.md) · [Design](docs/DESIGN_SYSTEM.md) · [Données](docs/DATA_MODELS.md) · [Stock](docs/INVENTORY_RULES.md) · [Caisse](docs/POS_WORKFLOW.md) · [API cible](docs/API_CONTRACT.md) · [Tests](docs/TESTING.md) · [Suite](ROADMAP.md)
+
+
+## Gestion commerciale locale
+
+Depuis **Clients & garages**, créer un garage puis un devis. Convertir le devis en commande, livrer et facturer depuis **Documents clients**. Ouvrir la facture pour un règlement partiel ou un retour. Utiliser **Achats** pour les réceptions et **Rentabilité** pour rapprocher les montants.
+
+La première lecture migre la base v1 vers v2. Fermer les autres onglets avant la mise à jour. Les nouveaux exemples commerciaux sont réservés aux bases neuves ou réinitialisées volontairement. Les documents restent des simulations sans certification fiscale.
+
+[Parcours](docs/COMMERCIAL_WORKFLOWS.md) · [Facturation](docs/INVOICING_RULES.md) · [Paiements](docs/PAYMENT_RULES.md) · [Trésorerie](docs/CASH_MANAGEMENT.md) · [Retours](docs/RETURNS_RULES.md) · [Calculs](docs/FINANCIAL_CALCULATIONS.md) · [Recette](docs/PHASE_3_TESTING.md)

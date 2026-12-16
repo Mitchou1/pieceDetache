@@ -20,3 +20,8 @@ React, TypeScript, identité Industrial Intelligence, composants, thèmes, navig
 2. Implémenter séparément Symfony et PostgreSQL, les contraintes d’unicité et les transactions concurrentes. Remplacer les commandes locales par des appels métier explicites.
 3. Prévoir les règlements ultérieurs de créances, les échéanciers et les justificatifs de remboursement. Traiter ensuite le catalogue sous licence, l’interface arabe RTL, l’anglais et les autres rubriques de phase 1.
 4. Évaluer les suggestions IA uniquement après validation des données et sur demande. Maintenir une décision humaine avant toute écriture.
+
+
+## Phase 4 · Priorités après la démonstration commerciale
+
+Valider la reprise et la restauration sur Chromium réel, les impressions et les écrans mobiles. Séparer magasin et dépôt. Compléter les échéanciers, la réévaluation des réceptions, les échanges et les récurrences. Valider les exigences fiscales, la conservation et les droits avant tout déploiement.

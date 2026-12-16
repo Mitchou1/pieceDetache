@@ -19,3 +19,8 @@
 - Versionner les évolutions IndexedDB et tester la reprise d’une ancienne base. Réserver localStorage aux préférences. Ne jamais réinitialiser une base en réaction à une erreur.
 - Conserver les tests historiques. Ajouter des cas de rejet, de rejeu, de concurrence et de rapprochement des quantités. Distinguer tests avec double, rendu statique et navigateur réel.
 - Produire la version autonome avec npm run portable après les modifications du frontend. Garder les fichiers dist hors Git. Ne pas inclure de captures personnelles ni de données utilisateur.
+
+
+## Phase 3
+
+Passer par saveDocument, PaymentAllocationService et acceptReturn dans Repository.commit. Tester chaque conversion sur le journal, le solde et la marge. Garder la mention de démonstration sur les PDF. Vérifier la migration v1 et les trois modèles avant livraison.

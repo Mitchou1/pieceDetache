@@ -17,3 +17,8 @@
 - Tableau de bord avec quatre indicateurs, trois modes graphiques, comparaison N-1, suggestions simulées et six listes.
 - Service local de ventes, tests métier, rendu statique et scénario Playwright.
 - Aucun service IA, paiement réel ou stockage distant.
+
+
+## Phase 3 · Démonstration commerciale
+
+Tiers et tarifs, documents liés, achats, encours, chèques, sessions, dépenses et retours. Relevés avec part comptant POS, rapports Excel et PDF jsPDF. Migration IndexedDB v2. Ajout de 32 tests hors navigateur et extension du scénario Playwright.

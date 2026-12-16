@@ -25,3 +25,8 @@
 IndexedDB natif remplace Dexie indisponible dans les dépendances hors ligne. Un enregistrement par société simplifie l’atomicité mais recopie l’historique et les photos à chaque écriture. L’application charge le catalogue complet. Le tableau pagine les lignes, la grille reste intégrale. Le changement d’onglet ne synchronise pas en temps réel. Aucun contrôle d’accès serveur n’est assuré.
 
 La branche applicative ne se connecte à aucun backend métier. Repository expose des commandes locales sous forme de fonctions. L’adaptateur HTTP futur devra les traduire en opérations métier sérialisables comme indiqué dans [le contrat cible](API_CONTRACT.md).
+
+
+## Phase 3
+
+src/commercial sépare les vues TSX des commandes synchrones et des projections analytics. LocalRepository ouvre partflow-local en version 2 avec migrate. Une transaction companies conserve la valeur précédente sous entreprise-v1-révision et écrit la copie enrichie. Les anciens soldes POS sont repris avec complément d’ouverture si nécessaire. Chaque dépôt reçoit une session initiale à zéro. Le changement de version IndexedDB précède cette transaction. Un ancien client v1 ne pourra plus ouvrir la base. La restauration des archives reste à développer.

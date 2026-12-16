@@ -26,3 +26,8 @@ Sur petit écran, la navigation passe en tiroir. Les indicateurs passent de une 
 - La caisse utilise deux colonnes 65/35 sur grand écran et une pile sur petit écran. Les animations suivent MotionConfig. Les photos absentes ont une icône neutre.
 
 Le rendu statique et la présence des classes responsive compilées sont vérifiés automatiquement. La comparaison visuelle en navigateur reste ouverte.
+
+
+## Phase 3
+
+Les écrans utilisent Register pour la recherche, les colonnes et les exports, SlideOverPanel pour les détails, MoneyInput pour les millimes et les badges distincts pour document et règlement. Conserver le contraste carbone et orange dans les deux thèmes. Pour les PDF, contrôler Corporate, Industrial et Minimal sur plusieurs pages avec en-têtes répétés.

@@ -24,3 +24,8 @@ Pour répartir 250 TND, saisir 100 en espèces, cliquer sur Ajouter au paiement 
 Le panier sert de clé de validation. Le ticket, les lignes, les règlements simulés, le solde client et les sorties sont enregistrés ensemble. L’impression est postérieure à la transaction et peut être relancée depuis Ventes & facturation. Vérifier les marges du pilote pour le papier 80 mm.
 
 Les retours partiels et annulations sont accessibles depuis le ticket dans la liste des ventes. Ils réduisent le solde dû en priorité. Les indicateurs nets sont retraités sur la période de vente d’origine. Aucune opération bancaire de remboursement ni pièce fiscale réelle n’est générée.
+
+
+## Phase 3
+
+Choisir le client avant validation pour appliquer son tarif. Les espèces nettes alimentent la session. Pour un chèque, saisir banque et référence avec client identifié. Après facturation du ticket, passer par la facture pour tout retour.

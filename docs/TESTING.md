@@ -28,3 +28,8 @@
 ## Périmètre des fichiers
 
 Le lecteur accepte du CSV UTF-8, des séparateurs virgule ou point-virgule et des classeurs XLSX simples avec première feuille sheet1.xml, chaînes partagées ou intégrées. Les cellules contenant une formule sont rejetées. Conserver les références à zéros initiaux sous forme de texte. Les styles numériques Excel ne sont pas interprétés. La limite locale est de 5 Mo, 2 000 lignes de données et 256 colonnes XLSX. Les images, historiques, attributs et compatibilités ne font pas partie du modèle d’échange réduit.
+
+
+## Phase 3
+
+npm test intègre tests/commercial.mjs. Voir PHASE_3_TESTING.md pour les contrôles chiffrés et la distinction entre double de persistance et navigateur.
