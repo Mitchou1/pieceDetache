@@ -1,3 +1,5 @@
+import {invoicePOS} from '../commercial/documents'
+import {CustomerPicker} from '../commercial/shared'
 import {useState} from 'react'
 import {Modal} from '../ui'
 import {useStore} from '../workspace'
@@ -15,11 +17,13 @@ export function PaymentPanel({cart,close,done}:{cart:Cart;close:()=>void;done:(i
   const [mode,select]=useState<Payment['method']>('Espèces'),[input,set]=useState(''),[parts,split]=useState<Payment[]>([])
   const paid=sum(parts,p=>p.amount),remaining=total-paid
   const amount=Math.round(Number(input.replace(',','.'))*1000)
-  const current={...entity(),method:mode,amount}
+  const [bank,write]=useState(''),[reference,code]=useState('')
+  const current={...entity(),method:mode,amount,...(mode==='Chèque'?{bank,reference}:{})}
   const payments=amount?[...parts,current]:parts
   const credit=sum(payments,p=>p.method==='Crédit client'?p.amount:0)
   const left=remaining-amount
-  const valid=Number.isSafeInteger(amount)&&amount>=0&&total>0&&left<=0&&(!credit||!!cart.customer&&!left)&&(left===0||mode==='Espèces')
+  const chequeOK=mode!=='Chèque'||!!(cart.customer&&reference.trim()&&bank.trim())
+  const valid=chequeOK&&Number.isSafeInteger(amount)&&amount>=0&&total>0&&left<=0&&(!credit||!!cart.customer&&!left)&&(left===0||mode==='Espèces')
   async function finish(){
     if(await run('Vente enregistrée',(d,op)=>{checkout(d,op,cart,payments)},cart.id))done(cart.id)
   }
@@ -27,6 +31,9 @@ export function PaymentPanel({cart,close,done}:{cart:Cart;close:()=>void;done:(i
     <div className="space-y-3">
       <div className="row"><h2>Total TTC</h2><strong className="text-xl">{money(total)}</strong></div>
       <div className="tools">{methods.map(m=><button className={mode===m?'primary':'secondary'} key={m} disabled={m==='Crédit client'&&!cart.customer} onClick={()=>{select(m);set(m==='Espèces'?'':String(remaining/1000))}}>{m}</button>)}</div>
+      {mode==='Chèque'&&<><p>Client identifié, banque et référence requis.</p>
+        <input className="field w-full" placeholder="Banque" value={bank} onChange={e=>write(e.target.value)}/>
+        <input className="field w-full" placeholder="Référence du chèque" value={reference} onChange={e=>code(e.target.value)}/></>}
       {!cart.customer&&<p className="caption">Identifiez un client pour autoriser le crédit.</p>}
       {parts.map(p=><div className="row" key={p.id}>{p.method} · {money(p.amount)}<button className="link" onClick={()=>{split(parts.filter(x=>x.id!==p.id));set('')}}>Retirer</button></div>)}
       <label className="row">Montant<input autoFocus inputMode="decimal" aria-label="Montant du règlement" className="field w-40" value={input} onChange={e=>{if(/^\d{0,9}([.,]\d{0,3})?$/.test(e.target.value))set(e.target.value)}}/></label>
@@ -36,7 +43,7 @@ export function PaymentPanel({cart,close,done}:{cart:Cart;close:()=>void;done:(i
           if(/^\d{0,9}([.,]\d{0,3})?$/.test(v))set(v)
         }}>{k}</button>)}</div></>}
       <div className="tools"><button className="secondary" onClick={()=>set(String(remaining/1000))}>Montant exact</button>
-        <button className="secondary" disabled={!amount||left<=0} onClick={()=>{split([...parts,current]);set('')}}>Ajouter au paiement mixte</button></div>
+        <button className="secondary" disabled={!chequeOK||!amount||left<=0} onClick={()=>{split([...parts,current]);set('')}}>Ajouter au paiement mixte</button></div>
       <p>Payé {money(paid+amount-credit)} · Crédit {money(credit)}</p>
       <p>Reste à répartir {money(Math.max(0,left))} · À rendre {money(Math.max(0,-left))}</p>
       <button className="primary w-full" disabled={busy||!valid} onClick={finish}>Valider la vente</button>
@@ -59,7 +66,8 @@ export function Ticket({sale,close}:{sale:Sale;close:()=>void}){
   </Modal>
 }
 export function Sales(){
-  const {s,site,filter,run}=useStore()
+  const {s,site,filter,run,go}=useStore()
+  const [partner,identify]=useState('')
   const [id,pick]=useState(''),[receipt,print]=useState(false),[q,set]=useState('')
   const sale=id?find(s.sales,id):null
   const [kind,period]=filter.split('|')
@@ -75,6 +83,12 @@ export function Sales(){
       {name:'État',cell:v=><StatusBadge>{v.voided?'Annulé':v.due?'Crédit':'Réglée'}</StatusBadge>}
     ]}/>
     {sale&&<SlideOverPanel title={sale.number} close={()=>pick('')}>
+      {s.commerce?.documents.some(d=>d.pos===sale.id)?
+        <button className="primary" onClick={()=>go('Documents clients','open|'+s.commerce!.documents.find(d=>d.pos===sale.id)!.id)}>Voir la facture</button>:
+        !sale.voided&&!sale.lines.some(l=>l.returned)&&<>
+          {!sale.customer&&<CustomerPicker v={partner} set={identify}/>}
+          <button className="primary" disabled={!sale.customer&&!partner} onClick={()=>run('Facture créée sans sortie supplémentaire',d=>{invoicePOS(d,sale.id,sale.customer||partner)})}>Transformer en facture</button>
+        </>}
       {sale.lines.map(l=><div className="row card p-4 flex-wrap" key={l.id}>{l.name} · {l.qty-l.returned} × {money(l.price)}
         <button className="secondary" disabled={l.qty===l.returned} onClick={()=>{
           const n=prompt('Quantité à retourner','1')

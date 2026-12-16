@@ -1,3 +1,4 @@
+import {reprice,tariff,priceWarning} from '../commercial/pricing'
 import {useState,useEffect} from 'react'
 import {motion} from 'motion/react'
 import {ConfirmationDialog,CurrencyInput,PageHeader,ProductSearch,ProductThumbnail,QuantityInput,StockIndicator,WarehouseSelector,EmptyState} from '../components'
@@ -31,6 +32,7 @@ export function POS(){
   const [keys,bind]=useState<typeof defaults>(JSON.parse(localStorage.keys||'null')||defaults)
   const [cart,update]=useState(()=>{
     const c=basket(site||s.sites[0].id)
+    if(filter.startsWith('client|'))c.customer=filter.split('|')[1]
     if(filter&&s.products.some(p=>p.id===filter&&p.active)&&available(balance(s,c.site,filter))>0)add(s,c,filter)
     return c
   })
@@ -51,7 +53,10 @@ export function POS(){
   function put(id:string){
     try{
       const next=structuredClone(cart)
-      add(s,next,id);totals(next,s.products);update(next);set('')
+      add(s,next,id)
+      const selected=next.lines.find(l=>l.product===id)!
+      Object.assign(selected,tariff(s,find(s.products,id),cart.customer,selected.qty))
+      totals(next,s.products);update(next);set('')
       document.getElementById('pos-search')?.focus()
     }catch(e){error((e as Error).message)}
   }
@@ -60,6 +65,9 @@ export function POS(){
       error('La quantité doit être un entier positif.')
       return
     }
+    const current=find(cart.lines,id)
+    if(fields.qty!==undefined)Object.assign(fields,tariff(s,find(s.products,current.product),cart.customer,fields.qty))
+    else if(fields.price!==undefined)fields.priceOrigin='Manuel'
     const next={...cart,lines:cart.lines.map(l=>l.id===id?{...l,...fields}:l)}
     try{
       totals(next,s.products)
@@ -131,11 +139,12 @@ export function POS(){
       <section className="card p-4 grid grid-cols-1 gap-3">
         <div className="row"><h2>Panier · {cart.lines.length}</h2><button className="link" onClick={()=>open('Vider')}>Vider</button></div>
         <input id="pos-client" className="field" type="search" value={customer} placeholder="Rechercher un client" onChange={e=>lookup(e.target.value)}/>
-        <Select rows={s.customers.filter(c=>c.id===cart.customer||c.name.toLowerCase().includes(customer.toLowerCase()))} v={cart.customer} set={v=>update({...cart,customer:v})} empty="Client comptoir"/>
+        <Select rows={s.customers.filter(c=>c.id===cart.customer||c.terms?.active!==false&&c.name.toLowerCase().includes(customer.toLowerCase()))} v={cart.customer} set={v=>update(reprice(s,{...cart,customer:v}))} empty="Client comptoir"/>
         <div className="divide-y divide-line max-h-[40vh] overflow-auto">
           {!cart.lines.length&&<EmptyState>Scannez une référence ou ajoutez une pièce.</EmptyState>}
           {total.lines.map((l,i)=><motion.div key={l.id} initial={{opacity:.5,x:8}} animate={{opacity:1,x:0}} className="py-3 space-y-2">
             <div className="row"><b>{l.name}</b><button className="link" onClick={()=>update({...cart,lines:cart.lines.filter(x=>x.id!==l.id)})}>Retirer</button></div>
+            <p className="caption">{l.priceOrigin||'Public'} · <strong className="text-accent">{priceWarning(s,cart.site,cart.customer,find(s.products,l.product),Math.round(l.total/Math.max(1,l.qty)))}</strong></p>
             <div className="grid grid-cols-3 gap-2 caption">
               <label>Qté<QuantityInput id={i===0?'pos-qty':undefined} min="1" n={l.qty} set={n=>edit(l.id,{qty:n||0})}/></label>
               <label>Prix TTC<CurrencyInput n={l.price} set={n=>edit(l.id,{price:n||0})}/></label>

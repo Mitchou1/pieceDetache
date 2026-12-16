@@ -1,3 +1,5 @@
+import {registerPOS,checkReversal,reconcileReversal} from '../commercial/pos'
+import {checkPartner,validateCredit} from '../commercial/parties'
 import {entity,integer,find,check,user,now,methods,type Cart,type State,type Payment,type Sale} from './model'
 import {totals,sum,ratio} from './finance'
 import {StockService,available,balance,value} from './stock'
@@ -18,7 +20,7 @@ export const turnover=(sale:Sale)=>sum(sale.lines,l=>ratio(l.total,l.qty-l.retur
 export function checkout(s:State,op:string,c:Cart,payments:Payment[],at=now()){
   check(c.company===s.company&&c.lines.length&&!s.sales.some(v=>v.id===c.id),'Panier vide ou déjà vendu')
   find(s.sites,c.site)
-  if(c.customer)find(s.customers,c.customer)
+  if(c.customer)checkPartner(s,c.customer)
   const {lines,total}=totals(c,s.products)
   integer(total,1)
   for(const l of lines){
@@ -31,6 +33,7 @@ export function checkout(s:State,op:string,c:Cart,payments:Payment[],at=now()){
   const change=sum(payments,p=>p.amount)-total
   check(change>=0&&change<=cash&&(!due||!change),'Montant à régler incorrect')
   check(!due||c.customer,'Crédit interdit au client comptoir')
+  if(due)validateCredit(s,c.customer,due)
   const stock=new StockService(s,op,at)
   const number='TC-'+String(s.sales.length+1).padStart(6,'0')
   const sale:Sale={...c,at,user,total,number,payments:structuredClone(payments),due,change,voided:false,
@@ -39,8 +42,9 @@ export function checkout(s:State,op:string,c:Cart,payments:Payment[],at=now()){
       stock.move(c.site,l.product,'SALE',-l.qty,'Vente comptoir',number)
       return {...l,cost,returned:0}
     })}
-  if(due)find(s.customers,c.customer).balance+=due
   s.sales.push(sale)
+  if(s.commerce)registerPOS(s,sale)
+  else if(due)find(s.customers,c.customer).balance+=due
   s.held=s.held.filter(h=>h.id!==c.id)
   return sale
 }
@@ -48,6 +52,7 @@ export function reverse(s:State,op:string,id:string,lineId?:string,quantity?:num
   const sale=find(s.sales,id)
   check(!sale.voided,'Vente déjà annulée')
   const stock=new StockService(s,op)
+  if(s.commerce)checkReversal(s,sale)
   const before=turnover(sale)
   for(const line of lineId?[find(sale.lines,lineId)]:sale.lines){
     const left=line.qty-line.returned
@@ -60,5 +65,6 @@ export function reverse(s:State,op:string,id:string,lineId?:string,quantity?:num
   const reduction=Math.min(sale.due,before-turnover(sale))
   if(reduction)find(s.customers,sale.customer).balance-=reduction
   sale.due-=reduction
+  if(s.commerce)reconcileReversal(s,sale,before-turnover(sale)-reduction,op)
   sale.voided=!lineId||sale.lines.every(l=>l.qty===l.returned)
 }
