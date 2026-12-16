@@ -38,7 +38,7 @@ export function remaining(s:State,d:Document,l:Line){
 }
 export function convert(s:State,parents:Document[],to:Kind){
   const p=parents[0]
-  check(p&&parents.every(d=>d.kind===p.kind&&d.site===p.site&&d.party===p.party&&validated(d)&&!d.pos&&flow[d.kind].includes(to)),'Documents incompatibles')
+  check(p&&parents.every(d=>d.kind===p.kind&&d.site===p.site&&d.party===p.party&&validated(d)&&(!d.pos||to==='AV')&&flow[d.kind].includes(to)),'Documents incompatibles')
   check(parents.length===1||p.kind==='BL','Seuls les BL peuvent être regroupés')
   const draft=createDocument(s,to,p.site,p.party)
   for(const d of parents)for(const l of d.lines){

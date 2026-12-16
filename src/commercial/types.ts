@@ -55,7 +55,7 @@ export interface CashSession extends RecordBase {
 export interface CashMovement extends RecordBase {session:string;amount:number;type:string;note:string;source:string}
 export const chequeStates=['Enregistré','À présenter','Présenté','Encaissé','Rejeté','Annulé'] as const
 export interface Cheque extends RecordBase {
-  entry:string;bank:string;ref:string;expected:string;notes:string;status:typeof chequeStates[number];events:string[]
+  entry:string;cleared?:string;bank:string;ref:string;expected:string;notes:string;status:typeof chequeStates[number];events:string[]
 }
 export const destinations=['Disponible','Quarantaine','Endommagé','Retour fournisseur']
 export const treatments=['Avoir','Réduction de dette','Remboursement','Échange']

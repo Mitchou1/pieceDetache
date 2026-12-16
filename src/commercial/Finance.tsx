@@ -24,7 +24,12 @@ export function PaymentAllocationDialog({id,supplier,initial,site,close,credit,c
   return <Modal title={(credit?'Affecter le crédit · ':'Règlement · ')+party(s,id,supplier).name} close={close}>
     <div className="grid gap-3">
       {!credit&&<><WarehouseSelector value={w} set={select}/>
-        <label className="row">Montant TND<MoneyInput n={amount} set={set}/></label>
+        <label className="row">Montant TND<MoneyInput n={amount} set={n=>{
+          set(n)
+          if(first&&mode==='Manuelle'&&Object.keys(parts).length===1&&parts[first.id]===Math.min(amount,first.remaining)){
+            split({[first.id]:Math.min(n,first.remaining)})
+          }
+        }}/></label>
         <select className="field" disabled={cheque} value={method} onChange={e=>pick(e.target.value as Payment['method'])}>{methods.slice(0,4).map(m=><option key={m}>{m}</option>)}</select>
         {method==='Chèque'&&<>
           <input className="field" placeholder="Banque" value={bank} onChange={e=>write(e.target.value)}/>

@@ -331,3 +331,55 @@ test('Rendu React des nouveaux écrans commerciaux',()=>{
     assert.ok(!html.includes('NaN'),page)
   }
 })
+
+test('Avoir sur facture POS sans deuxième sortie',()=>{
+  const ctx=fixture(),{s,c}=ctx;receive(ctx)
+  const ticket=pos(ctx,[['Carte bancaire',41650]])
+  const invoice=invoicePOS(s,ticket.id,c)
+  save(s,convert(s,[invoice],'AV'))
+  assert.equal(s.moves.length,2)
+  assert.equal(report(s,site,0).revenue,0)
+})
+test('Retour non payé sans retrait indu de la caisse',()=>{
+  const ctx=fixture(),{s}=ctx;receive(ctx)
+  const invoice=save(s,prepare(ctx,'FA'))
+  cash(s,site,100000,'Apport','Fond',uid())
+  assert.throws(()=>transact(s,s.revision,uid(),'Retour',draft=>sendBack({s:draft},invoice,1,'Disponible','Remboursement')),/Soldez/)
+  assert.equal(s.moves.length,2)
+  assert.equal(ctx.b.returns.length,0)
+})
+test('Chèque POS encaissé à la date effective puis rejeté une seule fois',()=>{
+  const ctx=fixture(),{s,c,p,b}=ctx;receive(ctx)
+  const cart=basket(site);cart.customer=c;add(s,cart,p.id)
+  const ticket=checkout(s,uid(),cart,[{...entity(),method:'Chèque',amount:41650,bank:'Test',reference:'CH1'}])
+  const ch=b.cheques[0]
+  assert.equal(report(s,site,0).metrics.collected,0)
+  transitionCheque(s,ch.id,'Présenté')
+  transitionCheque(s,ch.id,'Encaissé')
+  assert.equal(analytics(s,site,date=>date===ch.cleared).collected,41650)
+  assert.throws(()=>api.uniqueCheque(s,' TEST','ch1 '))
+  transitionCheque(s,ch.id,'Rejeté')
+  assert.equal(ticket.due,41650)
+  assert.equal(report(s,site,0).metrics.due,41650)
+  assert.throws(()=>transitionCheque(s,ch.id,'Rejeté'))
+})
+test('Reprise v1 sur double IndexedDB, archive intacte et relecture après dépense',async()=>{
+  const store=new Map()
+  // Double local de la frontière IDB. Le test navigateur vérifie le vrai moteur.
+  const db={transaction(){
+    const tx={abort(){tx.onabort()},objectStore(){return {
+      get(key){const r={result:structuredClone(store.get(key))};queueMicrotask(()=>{r.onsuccess();tx.oncomplete()});return r},
+      put(v,k){store.set(k,structuredClone(v))},add(v,k){store.set(k,structuredClone(v))}
+    }}}
+    return tx
+  }}
+  globalThis.indexedDB={open(){const r={result:db};queueMicrotask(()=>r.onsuccess());return r}}
+  const old=await new api.LocalRepository(()=>legacy).read()
+  const repo=()=>new api.LocalRepository(()=>{throw Error('Réinjection')},'test',migrate)
+  const current=await repo().read()
+  assert.deepEqual(store.get(old.company+'-v1-'+old.revision),old)
+  const saved=await repo().commit(current.revision,uid(),'Dépense',s=>expense(s,site,{
+    category:book(s).categories[0].id,amount:5000,method:'Carte bancaire',note:'Test',attachment:'',recurring:false}))
+  assert.deepEqual(await repo().read(),saved)
+  assert.equal(store.size,2)
+})

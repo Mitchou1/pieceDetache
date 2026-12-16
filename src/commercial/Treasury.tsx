@@ -117,7 +117,8 @@ export function Expenses(){
   const [w,select]=useState(site||s.sites[0].id)
   const empty={category:b.categories[0].id,amount:0,method:'Espèces',attachment:'',note:'',recurring:false}
   const [item,set]=useState(empty)
-  const rows=b.expenses.filter(e=>(!site||e.site===site)&&(!cat||e.category===cat)).reverse()
+  const {filter}=useStore()
+  const rows=b.expenses.filter(e=>(!filter.startsWith('period|')||inPeriod(e.date,+filter.split('|')[1]))&&(!site||e.site===site)&&(!cat||e.category===cat)).reverse()
   const current=rows.find(r=>r.id===id)
   return <main className="page"><PageHeader title="Dépenses" subtitle="Charges opérationnelles · hors achats de marchandises"><Site/><button className="primary" onClick={()=>pick('new')}>+ Dépense</button></PageHeader>
     <Stats items={{Total:money(sum(rows,e=>e.amount)),'Ce mois':money(sum(rows.filter(e=>inPeriod(e.date,3)),e=>e.amount)),Récurrentes:rows.filter(r=>r.recurring).length}}/>

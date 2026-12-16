@@ -78,7 +78,7 @@ export function Documents(){
         Reliquats:d=>d.lines.map(l=>l.ref+' × '+remaining(s,d,l)).join(', ')}}
       actions={d=><div className="tools">{d.kind==='BL'&&validated(d)&&d.lines.some(l=>remaining(s,d,l)>0)&&<input type="checkbox" aria-label={'Grouper '+d.number} checked={chosen.includes(d.id)} onChange={()=>choose(chosen.includes(d.id)?chosen.filter(v=>v!==d.id):[...chosen,d.id])}/>}
         <button className="link" onClick={()=>select(d.id)}>Ouvrir</button></div>}/>
-    {returns&&<Register name="Retours physiques" rows={b.returns.filter(r=>!site||r.site===site)} date={r=>r.date}
+    {returns&&<Register name="Retours physiques" rows={b.returns.filter(r=>(!site||r.site===site)&&(start!=='period'||inPeriod(r.date,+arg)))} date={r=>r.date}
       fields={{Date:r=>day(r.date),Facture:r=>find(b.documents,r.document).number,Qté:r=>r.qty,Destination:r=>r.destination,Traitement:r=>r.treatment,Motif:r=>r.reason,Chronologie:r=>r.events.join(' · ')}}
       actions={r=><div className="tools"><button className="link" onClick={()=>select(r.credit)}>Avoir</button>{r.destination==='Quarantaine'&&['Disponible','Endommagé','Retour fournisseur'].map(v=>
         <button key={v} className="secondary" onClick={()=>run('Destination confirmée',(d,op)=>releaseQuarantine(d,op,r.id,v))}>{v}</button>)}</div>}/>}
@@ -88,7 +88,7 @@ export function Documents(){
       <div className="tools">
         {doc.status==='Brouillon'&&<button className="primary" onClick={()=>startEditor(()=>structuredClone(doc))}>Modifier et valider</button>}
         {!['AV','AF'].includes(doc.kind)&&<button className="secondary" onClick={()=>startEditor(()=>duplicate(s,doc))}>Dupliquer</button>}
-        {validated(doc)&&!doc.pos&&doc.lines.some(l=>remaining(s,doc,l)>0)&&flow[doc.kind].map(k=>
+        {validated(doc)&&doc.lines.some(l=>remaining(s,doc,l)>0)&&flow[doc.kind].map(k=>
           <button key={k} className="primary" onClick={()=>startEditor(()=>convert(s,[doc],k))}>→ {titles[k]} {['AV','AF'].includes(k)?'financier':''}</button>)}
         {validated(doc)&&['FA','FF'].includes(doc.kind)&&<>
           <button className="secondary" onClick={()=>accept(!back)}>Retour physique</button>

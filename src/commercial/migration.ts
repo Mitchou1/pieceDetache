@@ -42,7 +42,8 @@ function sample(s:State){
   const site=s.sites[0].id,b=book(s),customer=s.customers[0],supplier=s.suppliers[0],p=s.products[0]
   customer.terms!.tariff='Garage'
   s.customers[1].terms!.type='Revendeur'
-  const save=(d:Document)=>saveDocument(s,uid(),d,true)
+  const date=new Date(Date.now()-86400000*8).toISOString()
+  const save=(d:Document)=>saveDocument(s,uid(),{...d,date},true)
   const session=openCash(s,site,0)
   closeCash(s,session.id,{},'')
   const order=createDocument(s,'BC',site,supplier.id)
@@ -54,7 +55,6 @@ function sample(s:State){
   const clientOrder=save(convert(s,[save(quote)],'CC'))
   const delivery=save(convert(s,[clientOrder],'BL'))
   const invoice=convert(s,[delivery],'FA')
-  invoice.date=new Date(Date.now()-86400000*8).toISOString()
   invoice.due=plusDays(day(),-1)
   const posted=save(invoice)
   const debt=b.entries.find(e=>e.source===posted.id)!

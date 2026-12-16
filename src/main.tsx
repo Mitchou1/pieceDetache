@@ -42,7 +42,7 @@ const pages:Record<string,React.ComponentType>={
   'Catégories et marques':Taxonomy,'Alertes de stock':Alerts,Paramètres:Settings
 }
 const aliases:Record<string,string>={
-  'Dernières ventes':'Rentabilité','Encaissements':'Crédits & règlements','Dettes fournisseurs':'Crédits & règlements','Échéances échues':'Crédits & règlements','Créances clients':'Crédits & règlements','Analyse des marges':'Rentabilité',
+  'Dernières ventes':'Rentabilité','Encaissements':'Rentabilité','Dettes fournisseurs':'Crédits & règlements','Échéances échues':'Crédits & règlements','Créances clients':'Crédits & règlements','Analyse des marges':'Rentabilité',
   'Stocks critiques':'Alertes de stock','Rupture':'Alertes de stock','Derniers mouvements':'Mouvements de stock',
   'Produits les plus vendus':'Produits et stock','Réapprovisionnement':'Alertes de stock','Prévision ruptures':'Alertes de stock',
   'Rapports & stats':'Rentabilité',
@@ -114,7 +114,7 @@ function App(){
     if(cart?.lines.length&&(page!==target||filter!==arg)){
       if(!await run('Panier conservé en attente',d=>hold(d,cart)))return
     }
-    const preset:Record<string,string>={'Créances clients':'Clients','Dettes fournisseurs':'Fournisseurs','Échéances échues':'En retard','Encaissements':'Règlements','Produits les plus vendus':'top|'+query.period,'Rupture':'Rupture','Stock dormant':'dormant'}
+    const preset:Record<string,string>={'Créances clients':'Clients','Dettes fournisseurs':'Fournisseurs','Échéances échues':'En retard','Produits les plus vendus':'top|'+query.period,'Rupture':'Rupture','Stock dormant':'dormant'}
     setFilter(arg||preset[name]||'')
     navigate(target);window.scrollTo(0,0)
   }
@@ -132,7 +132,7 @@ function App(){
         change({...query,depot})
       }}>
       {Page?<Suspense fallback={<LoadingSkeleton/>}><Page key={page+filter}/></Suspense>:<Dashboard data={data} query={query} change={change} open={name=>
-        go(name,['Ventes & facturation','Analyse des marges','Dernières ventes','Rentabilité'].includes(name)?'period|'+query.period:'')}/>}
+        go(name,['Ventes & facturation','Analyse des marges','Dernières ventes','Rentabilité','Dépenses','Retours & avoirs','Encaissements'].includes(name)?'period|'+query.period:'')}/>}
     </Shell>
     {detail&&<Detail key={detail} id={detail} close={()=>select('')}/>}
     {request&&<QuickDemand {...request} close={()=>ask(undefined)}/>}

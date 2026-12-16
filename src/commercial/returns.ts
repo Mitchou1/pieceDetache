@@ -13,6 +13,7 @@ export function acceptReturn(s:State,op:string,input:Pick<CustomerReturn,'docume
   check(destinations.includes(input.destination)&&treatments.includes(input.treatment),'Traitement inconnu')
   const qty=integer(input.qty,1)
   check(qty<=remaining(s,d,l),'Quantité déjà compensée')
+  check(!supplier||input.destination==='Retour fournisseur','Destination fournisseur obligatoire')
   check(!supplier||l.movement,'Le retour fournisseur exige une réception liée')
   check(supplier||l.movement||d.pos,'Cette facture ne comporte pas de remise physique')
   const row={...input,...base(d.site),credit:'',events:[now()+' · Acceptation · '+input.reason]}

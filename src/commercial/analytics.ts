@@ -49,9 +49,10 @@ export function analytics(s:State,site:string,include:(date:string)=>boolean,cat
     if(sale.change)collect('Espèces',-sale.change)
   }
   for(const e of entries){
-    if(e.supplier||!include(e.date)||!e.payment)continue
-    if(e.payment.method==='Chèque'&&!b?.cheques.some(c=>c.entry===e.id&&c.status==='Encaissé'))continue
-    collect(e.payment.method,e.amount)
+    if(e.supplier||!e.payment)continue
+    const cheque=b?.cheques.find(c=>c.entry===e.id)
+    if(e.payment.method==='Chèque'&&cheque?.status!=='Encaissé')continue
+    if(include(cheque?.cleared||e.date))collect(e.payment.method,e.amount)
   }
   const cash=sum(b?.sessions.filter(r=>local(r)&&!r.closed)||[],r=>cashSummary(s,r.id).theoretical)
   const groups=<T>(list:T[],name:(item:T)=>string,amount:(item:T)=>number)=>{

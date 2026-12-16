@@ -29,6 +29,8 @@ export function report(s:State,site:string,period:number){
     const due=s.commerce?.entries.find(e=>e.source===d.id)?.remaining
     invoices.unshift([d.number,d.partyName,money(d.total),due?'Crédit':'Réglée'])
   }
+  const dates=new Map([...sales.map(v=>[v.number,v.at] as const),...bills.map(d=>[d.number,d.date] as const)])
+  invoices.sort((a,b)=>(dates.get(b[0])||'').localeCompare(dates.get(a[0])||''))
   const moves=s.moves.filter(local)
   const purchases=moves.filter(m=>m.type==='PURCHASE_RECEIPT')
   const trend=Array.from({length:6},(_,i)=>{

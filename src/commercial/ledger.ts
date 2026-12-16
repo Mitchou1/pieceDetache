@@ -27,6 +27,11 @@ function syncDebt(s:State,d:AccountEntry){
   if(d.type==='POS')find(s.sales,d.source).due=d.remaining
   sync(s,d.party)
 }
+export function uniqueCheque(s:State,bank='',ref=''){
+  const key=(v:string)=>v.trim().toUpperCase()
+  check(key(bank)&&key(ref),'Banque et référence requises')
+  check(!book(s).cheques.some(c=>key(c.ref)===key(ref)&&key(c.bank)===key(bank)),'Chèque déjà saisi')
+}
 export class PaymentAllocationService {
   constructor(private s:State){}
   allocate(creditId:string,manual?:Record<string,number>){
@@ -53,7 +58,7 @@ export class PaymentAllocationService {
     check(method!=='Crédit client','Une dette ne constitue pas un règlement')
     if(method==='Chèque'){
       check(instrument&&instrument.ref.trim()&&instrument.bank.trim(),'Banque et référence requises')
-      check(!b.cheques.some(c=>c.ref===instrument.ref&&c.bank===instrument.bank),'Chèque déjà saisi')
+      uniqueCheque(s,instrument.bank,instrument.ref)
     }
     const c=entry(s,site,id,supplier,'Règlement',amount,op,'REG-'+(b.entries.length+1),day())
     c.payment={...entity(),amount,method}
@@ -66,6 +71,12 @@ export class PaymentAllocationService {
     const s=this.s,b=book(s),credit=find(b.entries,id)
     check(credit.credit&&!credit.cancelled&&integer(amount,1)<=credit.remaining,'Montant non disponible')
     check(!b.cheques.some(c=>c.entry===id&&c.status!=='Encaissé'),'Chèque non encaissé')
+    if(credit.type==='Avoir'){
+      const av=find(b.documents,credit.source)
+      const origin=find(b.documents,av.lines[0].source)
+      const debt=b.entries.find(e=>e.source===(origin.pos||origin.id)&&!e.credit)
+      check(!debt?.remaining,'Soldez la facture avec l’avoir avant de rembourser le reliquat')
+    }
     const d=entry(s,credit.site,credit.party,credit.supplier,'Remboursement',amount,op,'RMB-'+(b.entries.length+1),day())
     this.allocate(id,{[d.id]:amount})
     cash(s,d.site,d.supplier?amount:-amount,'Remboursement',credit.ref,d.id)

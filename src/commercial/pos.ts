@@ -2,7 +2,7 @@ import {day,check,find,type State,type Sale} from '../domain/model'
 import {sum} from '../domain/finance'
 import {cash} from './cash'
 import {book,base} from './parties'
-import {posDebt,entry,plusDays,PaymentAllocationService,sync} from './ledger'
+import {uniqueCheque,posDebt,entry,plusDays,PaymentAllocationService,sync} from './ledger'
 export function registerPOS(s:State,v:Sale){
   const b=book(s)
   const amount=sum(v.payments.filter(p=>p.method==='Espèces'),p=>p.amount)-v.change
@@ -13,6 +13,7 @@ export function registerPOS(s:State,v:Sale){
   v.due+=sum(cheques,p=>p.amount)
   const debt=posDebt(s,v)
   if(debt)for(const payment of cheques){
+    uniqueCheque(s,payment.bank,payment.reference)
     const c=entry(s,v.site,v.customer,false,'Règlement',payment.amount,payment.id,v.number+' · Chèque',day())
     c.payment=payment
     b.cheques.push({...base(v.site),entry:c.id,bank:payment.bank||'À renseigner',ref:payment.reference||payment.id,

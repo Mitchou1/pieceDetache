@@ -11,6 +11,7 @@ export function transitionCheque(s:State,id:string,status:Cheque['status']){
   }
   check(paths[c.status].includes(status),'Transition interdite')
   if(['Rejeté','Annulé'].includes(status))new PaymentAllocationService(s).reverse(c.entry,status,true)
+  if(status==='Encaissé')c.cleared=now()
   c.status=status;c.events.push(now()+' · '+status)
 }
 export function expense(s:State,site:string,input:Pick<Expense,'category'|'amount'|'note'|'method'|'attachment'|'recurring'>,parent=''){
