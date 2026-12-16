@@ -69,6 +69,19 @@ final class FoundationTest extends TestCase
         $this->get('products?limit=0','OWNER','A',400);
         self::assertSame('20.0000000',$this->db->fetchOne('SELECT average FROM product_stock LIMIT 1'));
     }
+    public function testLocksAndNumbers(): void
+    {
+        $row=$this->db->fetchAssociative('SELECT * FROM product_stock LIMIT 1');
+        $numbers=new \App\Sales\Repository\DocumentNumbers($this->db);
+        $time=new \DateTimeImmutable('2026-12-31T23:30:00Z');
+        $a=$numbers->next($row['company_id'],'DV',$time);
+        self::assertSame($a+1,$numbers->next($row['company_id'],'DV',$time));
+        $locks=new \App\Inventory\Repository\StockLocks($this->db);
+        $keys=[$row['company_id'],$row['warehouse'],$row['product']];
+        self::assertSame($row['id'],$locks->lock(...[...$keys,1])['id']);
+        $this->expectException(\DomainException::class);
+        $locks->lock(...[...$keys,$row['physical']+1]);
+    }
     public function testStructure(): void
     {
         $this->db->executeStatement("INSERT INTO company(id,name) VALUES(md5('test')::uuid,'Test')");

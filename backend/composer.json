@@ -1,4 +1,5 @@
 {
+ "description":"PartFlow modular commercial API",
  "name":"partflow/api","type":"project","license":"proprietary",
  "require":{
  "php":"^8.4","ext-pdo_pgsql":"*",
