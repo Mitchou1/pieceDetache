@@ -30,10 +30,10 @@ export function Dashboard({data,query,change,open}:{data:Snapshot,query:Query,ch
   const [hidden,hide]=useState<number[]>(JSON.parse(globalThis.localStorage?.widgets||'[]'))
   const priorities=recommendations(data)
   const cards=[
-    ["Chiffre d’affaires TTC",data.revenue,data.count,'ventes validées',periods[query.period],'Détails','Ventes & facturation',Banknote],
+    ["Chiffre d’affaires TTC",data.revenue,data.count,'ventes validées',periods[query.period],'Détails','Rentabilité',Banknote],
     ['Marge brute réalisée',data.margin,data.rate+' %','du CA HT','Coûts à la vente','Analyser','Analyse des marges',TrendingUp],
     ['Valeur du stock (achat)',data.stock,data.active,'références actives',data.missing+' ruptures · '+data.critical+' critiques','Catalogue','Produits et stock',Package],
-    ['Reste à encaisser',data.due,data.credits,'ventes à crédit','Solde courant','Consulter','Crédits & règlements',Clock]
+    ['Reste à encaisser',data.due,data.credits,'ventes à crédit','Solde courant','Consulter','Créances clients',Clock]
   ] as const
   return <motion.main initial={{opacity:0.85,y:6}} animate={{opacity:1,y:0}} className="p-4 md:p-6 xl:p-8 grid gap-6 grid-cols-1">
     <div className="row flex-wrap gap-4">
@@ -62,6 +62,20 @@ export function Dashboard({data,query,change,open}:{data:Snapshot,query:Query,ch
           <p className="caption"><b className={i<2?'text-emerald-600':i===3?'text-red-500':'text-accent'}>{stat}</b> {context}</p>
           <div className="row border-t border-line mt-4 pt-3 caption flex-wrap"><span>{note}</span><button className="link">{action} →</button></div>
         </motion.article>)}
+    </section>}
+    {!hidden.includes(0)&&<section className="stats">
+      {([
+        ['Encaissements bruts',money(data.metrics.collected),'Encaissements'],
+        ['Dettes fournisseurs',money(data.metrics.owed),'Dettes fournisseurs'],
+        ['Échéances échues',money(data.metrics.overdue),'Échéances échues'],
+        ['Dépenses',money(data.metrics.charges),'Dépenses'],
+        ['Espèces en caisse',money(data.metrics.cash),'Caisse et trésorerie'],
+        ['Retours',String(data.metrics.returns),'Retours & avoirs'],
+        ['Avoirs émis et reçus',money(data.metrics.credits),'Retours & avoirs'],
+        ['Résultat estimé',money(data.metrics.result),'Rentabilité']
+      ]).map(([name,value,target])=><button className="card p-4 text-left hover:border-brand" key={name} onClick={()=>open(target)}>
+        <span className="caption">{name}</span><b className="display block text-lg mt-2">{value}</b>
+      </button>)}
     </section>}
     {!hidden.includes(1)&&<section className="grid grid-cols-1 xl:grid-cols-12 gap-4">
       <Chart trend={data.trend}/>

@@ -12,4 +12,4 @@ const html=result.output.find(f=>f.fileName==='index.html').source
   .replace(/<script type="module"[^>]*><\/script>/,()=>'<style>'+css+'</style>\n<script type="module">'+script[0].code.replaceAll('</script','<\\/script')+'</script>')
 if(!css||html.length<script[0].code.length)throw Error('Assemblage incomplet')
 mkdirSync('dist',{recursive:true})
-writeFileSync('dist/PartFlow-phase-2.html',html)
+writeFileSync('dist/PartFlow-phase-3.html',html)

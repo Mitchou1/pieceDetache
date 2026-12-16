@@ -5,11 +5,12 @@ import {depots,date} from './service'
 
 const groups:Record<string,[string,LucideIcon][]>={
   Pilotage:[['Tableau de bord',LayoutDashboard],['Assistant IA',Sparkles],['Rapports & stats',ChartColumn]],
-  Commercial:[['Vente comptoir',Monitor],['Ventes & facturation',Receipt],['Clients & garages',Users],['Crédits & règlements',Wallet],['Retours & avoirs',Undo2]],
+  Commercial:[['Vente comptoir',Monitor],['Ventes & facturation',Receipt],['Documents clients',ClipboardCheck],['Clients & garages',Users],['Crédits & règlements',Wallet],['Retours & avoirs',Undo2]],
+  Trésorerie:[['Caisse et trésorerie',Wallet],['Chèques et échéances',CreditCard],['Dépenses',Receipt],['Rentabilité',ChartColumn]],
   'Stock & Catalogue':[['Produits et stock',Package],['Catégories et marques',Box],['Alertes de stock',Bell],['Mouvements de stock',ArrowLeftRight],['Inventaires',ClipboardCheck],['Compatibilité véhicules',Car],['Transferts dépôts',Truck]],
   Approvisionnement:[['Achats',ShoppingCart],['Fournisseurs',Factory],['Réapprovisionnement',RefreshCw]],
   Intelligence:[['Demandes non satisfaites',SearchX],['Prévision ruptures',TrendingDown],['Stock dormant',Hourglass],['Analyse des marges',ChartPie]],
-  Administration:[['Utilisateurs & rôles',Shield],['Magasins & dépôts',Store],['Journal d’activité',History],['Abonnement',CreditCard],['Paramètres',Settings]]
+  Administration:[['Utilisateurs & rôles',Shield],['Magasins & dépôts',Store],['Journal d’activité',History],['Abonnement',CreditCard],['Modèles PDF',Receipt],['Paramètres',Settings]]
 }
 export const sections=Object.values(groups).flat().map(([name])=>name)
 export type Open=(name:string)=>void
