@@ -6,3 +6,7 @@ dist/
 *.bundle
 design/stitch/
 *.zip
+!**/.env.example
+/backend/vendor/
+/backend/var/
+/backend/.phpunit.cache/

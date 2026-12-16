@@ -1,0 +1,13 @@
+framework:
+  secret: '%env(APP_SECRET)%'
+  serializer: { enabled: true }
+  validation: { enabled: true }
+doctrine:
+  dbal:
+    url: '%env(DATABASE_URL)%'
+  orm:
+    mappings:
+      App: { type: attribute, dir: '%kernel.project_dir%/src', prefix: App, is_bundle: false }
+doctrine_migrations:
+  migrations_paths:
+    DoctrineMigrations: '%kernel.project_dir%/migrations'
