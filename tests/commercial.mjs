@@ -394,3 +394,12 @@ test('Relevé POS avec part comptant, crédit et facture liée sans doublon',()=
   assert.equal(st.balance,11650)
   assert.equal(st.lines.length,2)
 })
+test('Prévisualisation 4A sans mutation et détection des doublons',async()=>{
+  const {preview}=await import('../scripts/indexeddb-export.mjs')
+  const state=structuredClone(demo)
+  const payload={format:'partflow/1',version:2,revision:state.revision,state}
+  assert.deepEqual(preview(payload).errors,[])
+  assert.deepEqual(state,demo)
+  state.products.push(state.products[0])
+  assert.ok(preview(payload).errors.length)
+})
