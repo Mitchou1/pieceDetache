@@ -1,3 +1,4 @@
+import type {Commerce,Terms,SupplierOffer} from '../commercial/types'
 export const uid=()=>crypto.randomUUID() as string
 export const tenant='demo-tn'
 export const entity=()=>({id:uid(),company:tenant})
@@ -11,8 +12,8 @@ export interface Named extends Entity {name:string}
 export interface ProductCategory extends Named {parent:string;attributes:string[]}
 export type ProductBrand=Named
 export type Warehouse=Named
-export type Supplier=Named
-export interface Customer extends Named {balance:number}
+export interface Supplier extends Named {terms?:Terms}
+export interface Customer extends Named {balance:number;terms?:Terms}
 export interface ProductReference extends Entity {value:string;kind:'OEM'|'équivalence'}
 export interface ProductImage extends Entity {url:string}
 export interface ProductCompatibility extends Entity {
@@ -23,7 +24,7 @@ export interface Product extends Named {
   ref:string;barcode:string;manufacturer:string;references:ProductReference[];brand:string;category:string;sub:string
   aliases:string;description:string;unit:string;active:boolean;image?:ProductImage;attributes:Record<string,string>
   gross:number;discount:number;fees:number;vat:number;price:number;pro:number;floor:number
-  vehicles:ProductCompatibility[];offers:Offer[]
+  vehicles:ProductCompatibility[];offers:SupplierOffer[]
 }
 interface Located extends Entity {site:string;product:string}
 export interface WarehouseLocation extends Located {zone:string;rack:string;shelf:string;bin:string}
@@ -43,11 +44,11 @@ export interface StockTransfer extends Entity {
 }
 export interface InventoryItem extends Entity {product:string;expected:number;actual:number|null;version:number;cost:number;reason:string}
 export interface InventorySession extends Entity {site:string;blind:boolean;items:InventoryItem[];closed:boolean;at:string}
-export interface Line extends Entity {product:string;qty:number;price:number;discount:number}
+export interface Line extends Entity {priceOrigin?:string;product:string;qty:number;price:number;discount:number}
 export interface Cart extends Entity {site:string;customer:string;lines:Line[];discount:number}
 export interface SaleItem extends Line {cost:number;name:string;ref:string;vat:number;net:number;total:number;returned:number}
 export const methods=['Espèces','Carte bancaire','Chèque','Virement bancaire','Crédit client'] as const
-export interface Payment extends Entity {method:typeof methods[number];amount:number}
+export interface Payment extends Entity {bank?:string;reference?:string;method:typeof methods[number];amount:number}
 export interface Sale extends Cart {
   lines:SaleItem[];at:string;user:string;number:string;payments:Payment[];change:number;total:number;due:number;voided:boolean
 }
@@ -58,6 +59,7 @@ export interface LostDemand extends Located {
 export interface StockAlert extends Located {status:string;available:number}
 export interface AuditLog extends Entity {at:string;user:string;action:string}
 export interface State {
+  commerce?:Commerce
   company:string;revision:string;sites:Warehouse[];products:Product[];categories:ProductCategory[];brands:ProductBrand[]
   customers:Customer[];suppliers:Supplier[];stock:Record<string,ProductStock>;moves:StockMovement[]
   reservations:StockReservation[];prices:ProductPriceHistory[];transfers:StockTransfer[]
