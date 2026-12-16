@@ -1,6 +1,6 @@
 # Services de développement
 
-Le serveur PHP intégré sert uniquement le développement sur 127.0.0.1:8080. Mailpit utilise 127.0.0.1:8025. Les bases PostgreSQL 18 db et testdb utilisent chacune leur volume et le réseau privé, sans publication de port. Redis est facultatif via docker compose --profile cache up -d redis.
+Le serveur PHP intégré sert uniquement le développement sur 127.0.0.1:8081. Mailpit utilise 127.0.0.1:8025. Les bases PostgreSQL 18 db et testdb utilisent chacune leur volume et le réseau privé, sans publication de port. Redis est facultatif via docker compose --profile cache up -d redis.
 
 Équivalents des cibles Make depuis la racine du clone.
 
@@ -18,4 +18,6 @@ docker compose logs -f
 docker compose --profile test --profile cache down
 ```
 
-Dans l’ordre, make setup prépare et lance up, migrate et fixtures. make test utilise testdb. make status, make logs et make down contrôlent les services. Aucun nettoyage de volume automatique. Un fichier .env préexistant reste intact. Dans ce cas vérifier les cinq variables du modèle, avec des valeurs aléatoires hexadécimales indépendantes.
+Dans l’ordre, make setup prépare et lance up, migrate et fixtures. make test utilise testdb. make status, make logs et make down contrôlent les services. Aucun nettoyage de volume automatique. Un fichier .env préexistant reste intact. Dans ce cas vérifier les cinq secrets du modèle, avec des valeurs aléatoires hexadécimales indépendantes.
+
+Le port publié suit PARTFLOW_API_PORT dans .env, par défaut 8081. Le shell peut le surcharger. Garder le port 8080 pour Jenkins. Le conteneur et sa sonde utilisent toujours 8000. Le script ajoute uniquement le port manquant aux installations existantes. Il conserve les jetons, les mots de passe et tout port déjà configuré. Les fixtures ignorent les entreprises de démonstration existantes.

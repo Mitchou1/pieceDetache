@@ -48,3 +48,5 @@ La première lecture migre la base v1 vers v2. Fermer les autres onglets avant l
 ## Phase 4A · Fondation backend
 
 Le frontend conserve IndexedDB. Pour préparer Symfony et PostgreSQL, suivre [Installation Kali](docs/backend/INSTALLATION.md), [API](docs/backend/API_REFERENCE.md) et [Tests](docs/backend/TESTING.md).
+
+Phase 4A.1 · API locale sur http://127.0.0.1:8081/api/v1 par défaut. Régler PARTFLOW_API_PORT dans .env et consulter [le guide Kali](docs/backend/INSTALLATION.md).

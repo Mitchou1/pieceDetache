@@ -1,6 +1,7 @@
 .PHONY: setup up down migrate fixtures test logs status
 setup:
 	sh scripts/setup-backend.sh
+	docker compose --profile test config -q
 	docker compose build api
 	docker compose run --rm --no-deps --user "$$(id -u):$$(id -g)" -e COMPOSER_HOME=/tmp/composer api composer install --no-interaction
 	$(MAKE) up migrate fixtures

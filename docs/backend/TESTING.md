@@ -11,3 +11,5 @@ Le socket Docker est interdit ici. Packagist est inaccessible et le pilote PHP P
 Depuis PartFlow-Publish, exécuter `make test-sql` avec PostgreSQL 18 installé et un compte non root. Le script crée un cluster éphémère en mode autonome, sans port réseau. Il vérifie le schéma SQL brut, deux chargements des fixtures, les totaux et quatre refus d’écriture. Il ne touche à aucun volume Docker. Définir PG_BINDIR si les binaires se trouvent ailleurs.
 
 Après `make setup`, utiliser `make test-api` avec Node 24 pour vérifier les 14 routes en HTTP et les refus 400, 401, 403 et 404 sur le jeu de démonstration. Cette commande lit les jetons locaux et cible exclusivement le serveur de développement de la machine. La CI exécute ce contrôle après PHPUnit.
+
+Après initialisation de .env et npm ci, exécuter `sh scripts/check-setup.sh` pour vérifier la conservation des secrets et la cohérence entre Compose, Vite et le client HTTP avec deux ports. Ce contrôle ne démarre aucun conteneur.

@@ -1,17 +1,15 @@
 import assert from 'node:assert/strict'
-import {readFileSync} from 'node:fs'
+import {base,tokenFor} from './api-url.mjs'
 
-const env = new Map(readFileSync(new URL('../.env', import.meta.url),'utf8')
-  .split(/\r?\n/).map(line=>line.split('=')))
 async function read(path,key,company,status=200) {
   const headers={Accept:'application/json'}
   if (key) {
-    const token=env.get(key+'_TOKEN')
+    const token=tokenFor(key)
     assert.ok(token,'Jeton local absent pour '+key)
     headers.Authorization='Bearer '+token
   }
   if(company) headers['X-Company-Id']=company
-  const response=await fetch('http://127.0.0.1:8080/api/v1/'+path,{
+  const response=await fetch(base+'/'+path,{
     headers,redirect:'error',signal:AbortSignal.timeout(10000)
   })
   assert.equal(response.status,status,path+' HTTP '+response.status)
@@ -20,8 +18,8 @@ async function read(path,key,company,status=200) {
   else assert.ok(payload.data,path)
   return payload.data
 }
-await read('health')
-await read('ready')
+console.log('API PartFlow',base)
+for (const path of ['health','ready']) assert.equal((await read(path)).status,'ok')
 await read('products',null,null,401)
 await read('me','OWNER')
 const [a]=await read('companies','OWNER')
