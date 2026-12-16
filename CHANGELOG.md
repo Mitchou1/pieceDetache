@@ -26,3 +26,5 @@ Tiers et tarifs, documents liés, achats, encours, chèques, sessions, dépenses
 ## Phase 4A · Fondation backend
 
 Ajout du noyau Symfony, de la migration PostgreSQL, de Compose, des lectures multi-entreprises, du contrôle des exports et de la CI.
+
+Contrôles 4A complémentaires dans le clone restauré avec make test-sql et make test-api.

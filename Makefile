@@ -23,3 +23,7 @@ status:
 .PHONY: test-sql
 test-sql:
 	sh scripts/test-postgres.sh
+
+.PHONY: test-api
+test-api:
+	node scripts/check-api.mjs
