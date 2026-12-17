@@ -29,9 +29,11 @@ final class Api
     {
         $q=$request->query;
         $page=new Page($q->getInt('page',1),$q->getInt('limit',25),$q->getString('q'),$q->getString('sort','asc'),$q->get('warehouse'),$q->get('category'));
+        // Les UUID PostgreSQL historiques ne garantissent pas les bits de variante RFC.
+        // Vérifier la forme canonique ici. ReadModel vérifie ensuite l'adhésion.
         $company=$request->headers->get('X-Company-Id','');
         if (count($validator->validate($page)) || ($id!==null&&!Uuid::isValid($id)) ||
-            (!in_array($resource,['me','companies'],true)&&!Uuid::isValid($company))) throw new BadRequestHttpException();
+            (!in_array($resource,['me','companies'],true)&&!preg_match('/\A[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\z/i', $company))) throw new BadRequestHttpException();
         return new JsonResponse(['data'=>$model->query($user->getUserIdentifier(),$company,$resource,$page,$id)]);
     }
 }

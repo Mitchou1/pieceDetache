@@ -13,8 +13,8 @@ final class ReadModel
         $db=$this->db;
         if ($resource==='me') return ['id'=>$user];
         if ($resource==='companies') return $db->fetchAllAssociative(
-            'SELECT c.id,c.name FROM company c JOIN company_membership m ON m.company_id=c.id WHERE m.member=? ORDER BY c.name',[$user]);
-        $m=$db->fetchAssociative('SELECT id,role FROM company_membership WHERE member=? AND company_id=?',[$user,$company]);
+            'SELECT c.id,c.name FROM company c JOIN company_membership m ON m.company_id=c.id WHERE m.member=? AND m.active ORDER BY c.name',[$user]);
+        $m=$db->fetchAssociative('SELECT id,role FROM company_membership WHERE member=? AND company_id=? AND active',[$user,$company]);
         if (!$m) throw new AccessDeniedHttpException();
         $rights=$db->fetchFirstColumn('SELECT code FROM permission WHERE company_id=? AND role=?',[$company,$m['role']]);
         if (!in_array($resource,$rights,true)) throw new AccessDeniedHttpException();
@@ -25,6 +25,11 @@ final class ReadModel
             $store=match($resource){'stores'=>'t.id','warehouses'=>'t.store',default=>'w.store'};
             $scope.=" AND $store IN (SELECT store FROM user_store_access WHERE company_id=:company AND membership=:membership)";
         }
+        if ($resource==='stocks' && $p->warehouse && !$db->fetchOne(
+            'SELECT 1 FROM warehouse w JOIN user_store_access a ON a.store=w.store AND a.company_id=w.company_id
+             WHERE w.company_id=? AND w.id=? AND a.membership=?',
+            [$company, $p->warehouse, $m['id']]
+        )) throw new AccessDeniedHttpException();
         $stocks='product_stock t JOIN warehouse w ON w.id=t.warehouse JOIN product p ON p.id=t.product';
         if ($resource==='dashboard/summary') {
             return $db->fetchAssociative("SELECT count(distinct t.product) products,coalesce(sum(t.physical-t.reserved),0) available,count(*) FILTER(WHERE t.physical=t.reserved) shortages FROM $stocks WHERE $scope",$args);
