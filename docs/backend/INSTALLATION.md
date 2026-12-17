@@ -24,7 +24,7 @@ npm test
 npm run demo
 ```
 
-Utiliser un compte autorisé par l’administrateur à accéder à Docker. Si docker info échoue, résoudre cet accès avant setup. Compose v2 est requis. Les images et dépendances nécessitent Internet. La première installation génère backend/composer.lock. Vérifier et versionner ce verrou après résolution. Conserver le fichier .env local et les volumes ensemble. Ne jamais réutiliser ces jetons en production.
+Utiliser un compte autorisé par l’administrateur à accéder à Docker. Si docker info échoue, résoudre cet accès avant setup. Compose v2 est requis. Les images et dépendances nécessitent Internet. Utiliser composer install avec backend/composer.lock versionné. Le verrou requiert PHP 8.4.1 au minimum. Conserver le fichier .env local et les volumes ensemble. Ne jamais réutiliser ces jetons en production.
 
 Le frontend continue de lire IndexedDB. Pour conserver les données utiliser le profil navigateur, le port et le nom d’hôte habituels.
 

@@ -13,3 +13,23 @@ Depuis PartFlow-Publish, exécuter `make test-sql` avec PostgreSQL 18 installé 
 Après `make setup`, utiliser `make test-api` avec Node 24 pour vérifier les 14 routes en HTTP et les refus 400, 401, 403 et 404 sur le jeu de démonstration. Cette commande lit les jetons locaux et cible exclusivement le serveur de développement de la machine. La CI exécute ce contrôle après PHPUnit.
 
 Après initialisation de .env et npm ci, exécuter `sh scripts/check-setup.sh` pour vérifier la conservation des secrets et la cohérence entre Compose, Vite et le client HTTP avec deux ports. Ce contrôle ne démarre aucun conteneur.
+
+## Doctrine et PHP 8.4
+
+La configuration commune config/packages/doctrine.yaml active les objets différés natifs. Le contrôle décisif est isNativeLazyObjectsEnabled() sur la configuration ORM. Les valeurs par défaut du bundle pour les anciens proxies peuvent encore apparaître dans debug:config. Ne pas éditer vendor. Les cibles migrate et test rafraîchissent le cache de leur environnement avant la migration.
+
+Sur la pile déjà démarrée, depuis la racine du clone, contrôler les dépendances et la configuration avant de poursuivre.
+
+```sh
+docker compose exec -T api composer validate --strict
+docker compose exec -T api composer check-platform-reqs
+docker compose exec -T api php bin/console cache:clear
+docker compose exec -T api php bin/console about
+docker compose exec -T api php bin/console debug:config doctrine
+docker compose exec -T api php bin/console doctrine:migrations:status
+make migrate && make fixtures
+make test-sql && make test && make test-api
+docker compose exec -T api php bin/console doctrine:schema:validate
+```
+
+Si la synchronisation du schéma signale un écart, comparer les différences avec migrations/schema.sql. Préserver notamment les contraintes composites et les index SQL. Le contrôle de mapping seul ne prouve pas la synchronisation.

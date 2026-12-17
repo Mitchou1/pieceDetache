@@ -1,6 +1,7 @@
 #!/bin/sh
 set -eu
 test "$APP_ENV" = test
+php bin/console cache:clear
 php bin/console doctrine:migrations:migrate -n
 php bin/console doctrine:schema:validate --skip-sync
 php bin/console app:fixtures

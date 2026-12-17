@@ -34,6 +34,18 @@ final class FoundationTest extends TestCase
         if ($status!==200) self::assertSame($status,$json['error']['status']);
         return $json['data']??[];
     }
+    public function testNativeLazyProduct(): void
+    {
+        $em = $this->kernel->getContainer()->get('doctrine')->getManager();
+        self::assertTrue($em->getConfiguration()->isNativeLazyObjectsEnabled());
+        $row = $this->db->fetchAssociative("SELECT id, ref FROM product WHERE company_id=md5('demo-A')::uuid ORDER BY ref LIMIT 1");
+        self::assertIsArray($row);
+        $product = $em->getReference(\App\Catalog\Entity\Product::class, $row['id']);
+        $reflection = new \ReflectionClass($product);
+        self::assertTrue($reflection->isUninitializedLazyObject($product));
+        self::assertSame($row['ref'], $product->ref);
+        self::assertFalse($reflection->isUninitializedLazyObject($product));
+    }
     public function testReadinessAndMapping(): void
     {
         foreach (['health','ready'] as $route) self::assertSame('ok',$this->get($route,'')['status']);

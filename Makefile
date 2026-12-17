@@ -10,6 +10,7 @@ up:
 down:
 	docker compose --profile test --profile cache down
 migrate:
+	docker compose exec -T api php bin/console cache:clear
 	docker compose exec -T api php bin/console doctrine:migrations:migrate -n
 fixtures:
 	docker compose exec -T api php bin/console app:fixtures
