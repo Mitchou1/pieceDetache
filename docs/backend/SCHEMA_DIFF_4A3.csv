@@ -1,0 +1,426 @@
+Catégorie,Objet signalé,Origine
+Clé étrangère,supplier_return.supplier_return_company_id_line_fkey,UUID scalaire
+Clé étrangère,supplier_return.supplier_return_company_id_credit_fkey,UUID scalaire
+Clé étrangère,supplier_return.supplier_return_company_id_fkey,UUID scalaire
+Index,supplier_return_company_id_credit_idx,Index ou unicité PostgreSQL
+Index,supplier_return_company_id_id_key,Index ou unicité PostgreSQL
+Index,supplier_return_company_id_line_idx,Index ou unicité PostgreSQL
+Index,IDX_7CFCEDDB979B1AD6,Implicite DBAL
+Défaut,supplier_return.created_at,now()
+Clé étrangère,supplier_contact.supplier_contact_company_id_supplier_fkey,UUID scalaire
+Clé étrangère,supplier_contact.supplier_contact_company_id_fkey,UUID scalaire
+Index,supplier_contact_company_id_id_key,Index ou unicité PostgreSQL
+Index,supplier_contact_company_id_supplier_idx,Index ou unicité PostgreSQL
+Index,IDX_CD079227979B1AD6,Implicite DBAL
+Défaut,supplier_contact.created_at,now()
+Clé étrangère,supplier.supplier_company_id_fkey,UUID scalaire
+Index,supplier_company_id_id_key,Index ou unicité PostgreSQL
+Index,supplier_company_id_code_key,Index ou unicité PostgreSQL
+Index,IDX_9B2A6C7E979B1AD6,Implicite DBAL
+Défaut,supplier.created_at,now()
+Clé étrangère,cash_movement.cash_movement_company_id_session_fkey,UUID scalaire
+Clé étrangère,cash_movement.cash_movement_company_id_fkey,UUID scalaire
+Clé étrangère,cash_movement.cash_movement_company_id_payment_fkey,UUID scalaire
+Index,cash_movement_company_id_payment_idx,Index ou unicité PostgreSQL
+Index,cash_movement_company_id_session_idx,Index ou unicité PostgreSQL
+Index,cash_movement_company_id_id_key,Index ou unicité PostgreSQL
+Index,IDX_965E643A979B1AD6,Implicite DBAL
+Défaut,cash_movement.created_at,now()
+Clé étrangère,cash_register.cash_register_company_id_fkey,UUID scalaire
+Clé étrangère,cash_register.cash_register_company_id_store_fkey,UUID scalaire
+Index,cash_register_company_id_store_idx,Index ou unicité PostgreSQL
+Index,cash_register_company_id_id_key,Index ou unicité PostgreSQL
+Index,IDX_3D7AB1D9979B1AD6,Implicite DBAL
+Défaut,cash_register.created_at,now()
+Clé étrangère,cash_session.cash_session_company_id_register_fkey,UUID scalaire
+Clé étrangère,cash_session.cash_session_company_id_fkey,UUID scalaire
+Clé étrangère,cash_session.cash_session_company_id_actor_fkey,UUID scalaire
+Index,cash_session_company_id_id_key,Index ou unicité PostgreSQL
+Index,cash_session_company_id_register_idx,Index ou unicité PostgreSQL
+Index,active_session,Index ou unicité PostgreSQL
+Index,cash_session_company_id_actor_idx,Index ou unicité PostgreSQL
+Index,IDX_8EA8C788979B1AD6,Implicite DBAL
+Défaut,cash_session.created_at,now()
+Clé étrangère,expense_category.expense_category_company_id_fkey,UUID scalaire
+Index,expense_category_company_id_id_key,Index ou unicité PostgreSQL
+Index,IDX_C02DDB38979B1AD6,Implicite DBAL
+Défaut,expense_category.created_at,now()
+Clé étrangère,due_date.due_date_company_id_fkey,UUID scalaire
+Clé étrangère,due_date.due_date_company_id_entry_fkey,UUID scalaire
+Index,due_date_company_id_entry_idx,Index ou unicité PostgreSQL
+Index,due_date_company_id_id_key,Index ou unicité PostgreSQL
+Index,IDX_E673A031979B1AD6,Implicite DBAL
+Défaut,due_date.created_at,now()
+Clé étrangère,account_entry.account_entry_company_id_reversal_fkey,UUID scalaire
+Clé étrangère,account_entry.account_entry_company_id_fkey,UUID scalaire
+Clé étrangère,account_entry.account_entry_company_id_customer_fkey,UUID scalaire
+Clé étrangère,account_entry.account_entry_company_id_supplier_fkey,UUID scalaire
+Clé étrangère,account_entry.account_entry_company_id_document_fkey,UUID scalaire
+Index,account_entry_company_id_reversal_idx,Index ou unicité PostgreSQL
+Index,account_entry_company_id_customer_idx,Index ou unicité PostgreSQL
+Index,account_entry_company_id_reversal_key,Index ou unicité PostgreSQL
+Index,account_entry_company_id_supplier_idx,Index ou unicité PostgreSQL
+Index,account_entry_company_id_id_key,Index ou unicité PostgreSQL
+Index,account_entry_company_id_document_idx,Index ou unicité PostgreSQL
+Index,IDX_1DAE4401979B1AD6,Implicite DBAL
+Défaut,account_entry.created_at,now()
+Clé étrangère,payment.payment_company_id_entry_fkey,UUID scalaire
+Clé étrangère,payment.payment_company_id_fkey,UUID scalaire
+Clé étrangère,payment.payment_company_id_operation_fkey,UUID scalaire
+Index,payment_company_id_entry_key,Index ou unicité PostgreSQL
+Index,payment_company_id_id_key,Index ou unicité PostgreSQL
+Index,payment_company_id_operation_idx,Index ou unicité PostgreSQL
+Index,payment_company_id_entry_idx,Index ou unicité PostgreSQL
+Index,IDX_6D28840D979B1AD6,Implicite DBAL
+Défaut,payment.created_at,now()
+Clé étrangère,payment_allocation.payment_allocation_company_id_fkey,UUID scalaire
+Clé étrangère,payment_allocation.payment_allocation_company_id_credit_fkey,UUID scalaire
+Clé étrangère,payment_allocation.payment_allocation_company_id_debt_fkey,UUID scalaire
+Clé étrangère,payment_allocation.payment_allocation_company_id_operation_fkey,UUID scalaire
+Index,payment_allocation_company_id_debt_idx,Index ou unicité PostgreSQL
+Index,payment_allocation_company_id_id_key,Index ou unicité PostgreSQL
+Index,payment_allocation_company_id_operation_idx,Index ou unicité PostgreSQL
+Index,payment_allocation_company_id_operation_debt_key,Index ou unicité PostgreSQL
+Index,payment_allocation_company_id_credit_idx,Index ou unicité PostgreSQL
+Index,IDX_69B2A2FF979B1AD6,Implicite DBAL
+Défaut,payment_allocation.created_at,now()
+Clé étrangère,expense.expense_company_id_category_fkey,UUID scalaire
+Clé étrangère,expense.expense_company_id_store_fkey,UUID scalaire
+Clé étrangère,expense.expense_company_id_fkey,UUID scalaire
+Index,expense_company_id_store_idx,Index ou unicité PostgreSQL
+Index,expense_company_id_category_idx,Index ou unicité PostgreSQL
+Index,expense_company_id_id_key,Index ou unicité PostgreSQL
+Index,IDX_2D3A8DA6979B1AD6,Implicite DBAL
+Défaut,expense.created_at,now()
+Clé étrangère,cheque.cheque_company_id_payment_fkey,UUID scalaire
+Clé étrangère,cheque.cheque_company_id_fkey,UUID scalaire
+Index,cheque_company_id_payment_idx,Index ou unicité PostgreSQL
+Index,cheque_company_id_id_key,Index ou unicité PostgreSQL
+Index,cheque_company_id_bank_ref_key,Index ou unicité PostgreSQL
+Index,IDX_A0BBFDE9979B1AD6,Implicite DBAL
+Défaut,cheque.created_at,now()
+Clé étrangère,supplier_advance.supplier_advance_company_id_supplier_fkey,UUID scalaire
+Clé étrangère,supplier_advance.supplier_advance_company_id_fkey,UUID scalaire
+Clé étrangère,supplier_advance.supplier_advance_company_id_payment_fkey,UUID scalaire
+Index,supplier_advance_company_id_supplier_idx,Index ou unicité PostgreSQL
+Index,supplier_advance_company_id_payment_idx,Index ou unicité PostgreSQL
+Index,supplier_advance_company_id_id_key,Index ou unicité PostgreSQL
+Index,IDX_66E46FEC979B1AD6,Implicite DBAL
+Défaut,supplier_advance.created_at,now()
+Clé étrangère,customer_advance.customer_advance_company_id_fkey,UUID scalaire
+Clé étrangère,customer_advance.customer_advance_company_id_payment_fkey,UUID scalaire
+Clé étrangère,customer_advance.customer_advance_company_id_customer_fkey,UUID scalaire
+Index,customer_advance_company_id_id_key,Index ou unicité PostgreSQL
+Index,customer_advance_company_id_payment_idx,Index ou unicité PostgreSQL
+Index,customer_advance_company_id_customer_idx,Index ou unicité PostgreSQL
+Index,IDX_FB5CBF4D979B1AD6,Implicite DBAL
+Défaut,customer_advance.created_at,now()
+Clé étrangère,product_reference.product_reference_company_id_product_fkey,UUID scalaire
+Clé étrangère,product_reference.product_reference_company_id_fkey,UUID scalaire
+Index,product_reference_company_id_code_idx,Index ou unicité PostgreSQL
+Index,product_reference_company_id_id_key,Index ou unicité PostgreSQL
+Index,product_reference_company_id_product_idx,Index ou unicité PostgreSQL
+Index,IDX_C003FF9E979B1AD6,Implicite DBAL
+Défaut,product_reference.created_at,now()
+Clé étrangère,product.product_company_id_category_fkey,UUID scalaire
+Clé étrangère,product.product_company_id_brand_fkey,UUID scalaire
+Clé étrangère,product.product_company_id_fkey,UUID scalaire
+Index,product_company_id_brand_idx,Index ou unicité PostgreSQL
+Index,product_ref,Index ou unicité PostgreSQL
+Index,product_company_id_id_key,Index ou unicité PostgreSQL
+Index,product_company_id_category_idx,Index ou unicité PostgreSQL
+Défaut,product.created_at,now()
+Clé étrangère,product_compatibility.product_compatibility_company_id_product_fkey,UUID scalaire
+Clé étrangère,product_compatibility.product_compatibility_company_id_fkey,UUID scalaire
+Index,product_compatibility_company_id_id_key,Index ou unicité PostgreSQL
+Index,product_compatibility_company_id_product_idx,Index ou unicité PostgreSQL
+Index,IDX_A9213496979B1AD6,Implicite DBAL
+Défaut,product_compatibility.created_at,now()
+Clé étrangère,product_barcode.product_barcode_company_id_fkey,UUID scalaire
+Clé étrangère,product_barcode.product_barcode_company_id_product_fkey,UUID scalaire
+Index,product_barcode_company_id_product_idx,Index ou unicité PostgreSQL
+Index,product_barcode_company_id_code_key,Index ou unicité PostgreSQL
+Index,product_barcode_company_id_id_key,Index ou unicité PostgreSQL
+Index,IDX_467719D6979B1AD6,Implicite DBAL
+Défaut,product_barcode.created_at,now()
+Clé étrangère,product_brand.product_brand_company_id_fkey,UUID scalaire
+Index,product_brand_company_id_id_key,Index ou unicité PostgreSQL
+Index,IDX_BD0E8204979B1AD6,Implicite DBAL
+Défaut,product_brand.created_at,now()
+Clé étrangère,supplier_offer.supplier_offer_company_id_fkey,UUID scalaire
+Clé étrangère,supplier_offer.supplier_offer_company_id_link_fkey,UUID scalaire
+Index,supplier_offer_company_id_link_idx,Index ou unicité PostgreSQL
+Index,supplier_offer_company_id_id_key,Index ou unicité PostgreSQL
+Index,IDX_F0CD8514979B1AD6,Implicite DBAL
+Défaut,supplier_offer.created_at,now()
+Clé étrangère,product_category.product_category_company_id_parent_fkey,UUID scalaire
+Clé étrangère,product_category.product_category_company_id_fkey,UUID scalaire
+Index,product_category_company_id_id_key,Index ou unicité PostgreSQL
+Index,product_category_company_id_parent_idx,Index ou unicité PostgreSQL
+Index,IDX_CDFC7356979B1AD6,Implicite DBAL
+Défaut,product_category.created_at,now()
+Clé étrangère,product_image.product_image_company_id_fkey,UUID scalaire
+Clé étrangère,product_image.product_image_company_id_product_fkey,UUID scalaire
+Index,product_image_company_id_product_idx,Index ou unicité PostgreSQL
+Index,product_image_company_id_id_key,Index ou unicité PostgreSQL
+Index,IDX_64617F03979B1AD6,Implicite DBAL
+Défaut,product_image.created_at,now()
+Clé étrangère,product_supplier.product_supplier_company_id_supplier_fkey,UUID scalaire
+Clé étrangère,product_supplier.product_supplier_company_id_fkey,UUID scalaire
+Clé étrangère,product_supplier.product_supplier_company_id_product_fkey,UUID scalaire
+Index,product_supplier_company_id_supplier_idx,Index ou unicité PostgreSQL
+Index,product_supplier_company_id_product_idx,Index ou unicité PostgreSQL
+Index,product_supplier_company_id_id_key,Index ou unicité PostgreSQL
+Index,product_supplier_company_id_supplier_ref_key,Index ou unicité PostgreSQL
+Index,IDX_509A06E9979B1AD6,Implicite DBAL
+Défaut,product_supplier.created_at,now()
+Clé étrangère,product_attribute.product_attribute_company_id_category_fkey,UUID scalaire
+Clé étrangère,product_attribute.product_attribute_company_id_fkey,UUID scalaire
+Index,product_attribute_company_id_category_idx,Index ou unicité PostgreSQL
+Index,product_attribute_company_id_id_key,Index ou unicité PostgreSQL
+Index,IDX_94DA5976979B1AD6,Implicite DBAL
+Défaut,product_attribute.created_at,now()
+Clé étrangère,product_price_history.product_price_history_company_id_fkey,UUID scalaire
+Clé étrangère,product_price_history.product_price_history_company_id_product_fkey,UUID scalaire
+Index,product_price_history_company_id_id_key,Index ou unicité PostgreSQL
+Index,product_price_history_company_id_product_idx,Index ou unicité PostgreSQL
+Index,IDX_9671A4E5979B1AD6,Implicite DBAL
+Défaut,product_price_history.created_at,now()
+Clé étrangère,product_price.product_price_company_id_fkey,UUID scalaire
+Clé étrangère,product_price.product_price_company_id_product_fkey,UUID scalaire
+Index,product_price_company_id_product_idx,Index ou unicité PostgreSQL
+Index,product_price_company_id_id_key,Index ou unicité PostgreSQL
+Index,IDX_6B945985979B1AD6,Implicite DBAL
+Défaut,product_price.created_at,now()
+Clé étrangère,product_attribute_value.product_attribute_value_company_id_product_fkey,UUID scalaire
+Clé étrangère,product_attribute_value.product_attribute_value_company_id_fkey,UUID scalaire
+Clé étrangère,product_attribute_value.product_attribute_value_company_id_attribute_fkey,UUID scalaire
+Index,product_attribute_value_company_id_product_idx,Index ou unicité PostgreSQL
+Index,product_attribute_value_company_id_id_key,Index ou unicité PostgreSQL
+Index,product_attribute_value_company_id_attribute_idx,Index ou unicité PostgreSQL
+Index,IDX_CCC4BE1F979B1AD6,Implicite DBAL
+Défaut,product_attribute_value.created_at,now()
+Clé étrangère,permission.permission_company_id_fkey,UUID scalaire
+Clé étrangère,permission.permission_company_id_role_fkey,UUID scalaire
+Index,permission_company_id_id_key,Index ou unicité PostgreSQL
+Index,permission_company_id_role_idx,Index ou unicité PostgreSQL
+Index,permission_company_id_role_code_key,Index ou unicité PostgreSQL
+Index,IDX_E04992AA979B1AD6,Implicite DBAL
+Défaut,permission.created_at,now()
+Clé étrangère,role.role_company_id_fkey,UUID scalaire
+Index,role_company_id_name_key,Index ou unicité PostgreSQL
+Index,role_company_id_id_key,Index ou unicité PostgreSQL
+Index,IDX_57698A6A979B1AD6,Implicite DBAL
+Défaut,role.created_at,now()
+Clé étrangère,audit_log.audit_log_company_id_actor_fkey,UUID scalaire
+Clé étrangère,audit_log.audit_log_company_id_fkey,UUID scalaire
+Index,audit_log_company_id_id_key,Index ou unicité PostgreSQL
+Index,audit_log_company_id_actor_idx,Index ou unicité PostgreSQL
+Index,IDX_F6E1C0F5979B1AD6,Implicite DBAL
+Défaut,audit_log.created_at,now()
+Index,app_user_token_hash_key,Index ou unicité PostgreSQL
+Index,app_user_email_key,Index ou unicité PostgreSQL
+Défaut,app_user.created_at,now()
+Clé étrangère,company_membership.company_membership_company_id_fkey,UUID scalaire
+Clé étrangère,company_membership.company_membership_member_fkey,UUID scalaire
+Clé étrangère,company_membership.company_membership_company_id_role_fkey,UUID scalaire
+Index,company_membership_company_id_member_key,Index ou unicité PostgreSQL
+Index,company_membership_company_id_id_key,Index ou unicité PostgreSQL
+Index,company_membership_company_id_role_idx,Index ou unicité PostgreSQL
+Index,company_membership_company_id_member_idx,Index ou unicité PostgreSQL
+Index,IDX_3B713B13979B1AD6,Implicite DBAL
+Index,IDX_3B713B1370E4FA78,Implicite DBAL
+Défaut,company_membership.created_at,now()
+Clé étrangère,user_store_access.user_store_access_company_id_fkey,UUID scalaire
+Clé étrangère,user_store_access.user_store_access_company_id_membership_fkey,UUID scalaire
+Clé étrangère,user_store_access.user_store_access_company_id_store_fkey,UUID scalaire
+Index,user_store_access_company_id_store_idx,Index ou unicité PostgreSQL
+Index,user_store_access_company_id_id_key,Index ou unicité PostgreSQL
+Index,user_store_access_company_id_membership_store_key,Index ou unicité PostgreSQL
+Index,user_store_access_company_id_membership_idx,Index ou unicité PostgreSQL
+Index,IDX_E2B2C1C0979B1AD6,Implicite DBAL
+Défaut,user_store_access.created_at,now()
+Clé étrangère,customer_price_list.customer_price_list_company_id_customer_fkey,UUID scalaire
+Clé étrangère,customer_price_list.customer_price_list_company_id_product_fkey,UUID scalaire
+Clé étrangère,customer_price_list.customer_price_list_company_id_fkey,UUID scalaire
+Index,customer_price_list_company_id_customer_idx,Index ou unicité PostgreSQL
+Index,customer_price_list_company_id_id_key,Index ou unicité PostgreSQL
+Index,customer_price_list_company_id_product_idx,Index ou unicité PostgreSQL
+Index,IDX_C4530E20979B1AD6,Implicite DBAL
+Défaut,customer_price_list.created_at,now()
+Clé étrangère,commercial_document_line.commercial_document_line_company_id_document_fkey,UUID scalaire
+Clé étrangère,commercial_document_line.commercial_document_line_company_id_product_fkey,UUID scalaire
+Clé étrangère,commercial_document_line.commercial_document_line_company_id_fkey,UUID scalaire
+Index,commercial_document_line_company_id_id_key,Index ou unicité PostgreSQL
+Index,commercial_document_line_company_id_product_idx,Index ou unicité PostgreSQL
+Index,commercial_document_line_company_id_document_idx,Index ou unicité PostgreSQL
+Index,IDX_A65A9FE0979B1AD6,Implicite DBAL
+Défaut,commercial_document_line.created_at,now()
+Clé étrangère,customer_vehicle.customer_vehicle_company_id_fkey,UUID scalaire
+Clé étrangère,customer_vehicle.customer_vehicle_company_id_customer_fkey,UUID scalaire
+Index,customer_vehicle_company_id_customer_idx,Index ou unicité PostgreSQL
+Index,customer_vehicle_company_id_id_key,Index ou unicité PostgreSQL
+Index,IDX_75D4038979B1AD6,Implicite DBAL
+Défaut,customer_vehicle.created_at,now()
+Clé étrangère,customer_return.customer_return_company_id_fkey,UUID scalaire
+Clé étrangère,customer_return.customer_return_company_id_line_fkey,UUID scalaire
+Clé étrangère,customer_return.customer_return_company_id_credit_fkey,UUID scalaire
+Index,customer_return_company_id_credit_idx,Index ou unicité PostgreSQL
+Index,customer_return_company_id_id_key,Index ou unicité PostgreSQL
+Index,customer_return_company_id_line_idx,Index ou unicité PostgreSQL
+Index,IDX_165BE35E979B1AD6,Implicite DBAL
+Défaut,customer_return.created_at,now()
+Clé étrangère,customer.customer_company_id_fkey,UUID scalaire
+Index,customer_company_id_code_key,Index ou unicité PostgreSQL
+Index,customer_company_id_id_key,Index ou unicité PostgreSQL
+Index,IDX_81398E09979B1AD6,Implicite DBAL
+Défaut,customer.created_at,now()
+Clé étrangère,customer_address.customer_address_company_id_customer_fkey,UUID scalaire
+Clé étrangère,customer_address.customer_address_company_id_fkey,UUID scalaire
+Index,customer_address_company_id_customer_idx,Index ou unicité PostgreSQL
+Index,customer_address_company_id_id_key,Index ou unicité PostgreSQL
+Index,IDX_1193CB3F979B1AD6,Implicite DBAL
+Défaut,customer_address.created_at,now()
+Clé étrangère,commercial_document.commercial_document_company_id_actor_fkey,UUID scalaire
+Clé étrangère,commercial_document.commercial_document_company_id_fkey,UUID scalaire
+Clé étrangère,commercial_document.commercial_document_company_id_customer_fkey,UUID scalaire
+Clé étrangère,commercial_document.commercial_document_company_id_supplier_fkey,UUID scalaire
+Clé étrangère,commercial_document.commercial_document_company_id_warehouse_fkey,UUID scalaire
+Index,commercial_document_company_id_supplier_idx,Index ou unicité PostgreSQL
+Index,commercial_document_company_id_customer_idx,Index ou unicité PostgreSQL
+Index,commercial_document_company_id_actor_idx,Index ou unicité PostgreSQL
+Index,commercial_document_company_id_id_key,Index ou unicité PostgreSQL
+Index,commercial_document_company_id_warehouse_idx,Index ou unicité PostgreSQL
+Index,commercial_document_company_id_kind_number_key,Index ou unicité PostgreSQL
+Index,commercial_document_company_id_created_at_kind_idx,Index ou unicité PostgreSQL
+Index,IDX_646D9837979B1AD6,Implicite DBAL
+Défaut,commercial_document.created_at,now()
+Clé étrangère,document_counter.document_counter_company_id_fkey,UUID scalaire
+Index,document_counter_company_id_kind_period_key,Index ou unicité PostgreSQL
+Index,document_counter_company_id_id_key,Index ou unicité PostgreSQL
+Index,IDX_654D32A4979B1AD6,Implicite DBAL
+Défaut,document_counter.created_at,now()
+Clé étrangère,document_link.document_link_company_id_source_line_fkey,UUID scalaire
+Clé étrangère,document_link.document_link_company_id_target_line_fkey,UUID scalaire
+Clé étrangère,document_link.document_link_company_id_fkey,UUID scalaire
+Index,document_link_company_id_source_line_target_line_key,Index ou unicité PostgreSQL
+Index,document_link_company_id_source_line_idx,Index ou unicité PostgreSQL
+Index,document_link_company_id_target_line_idx,Index ou unicité PostgreSQL
+Index,document_link_company_id_id_key,Index ou unicité PostgreSQL
+Index,IDX_91181562979B1AD6,Implicite DBAL
+Défaut,document_link.created_at,now()
+Clé étrangère,store.store_company_id_fkey,UUID scalaire
+Index,store_company_id_id_key,Index ou unicité PostgreSQL
+Index,IDX_FF575877979B1AD6,Implicite DBAL
+Défaut,store.created_at,now()
+Défaut,company.created_at,now()
+Clé étrangère,warehouse_location.warehouse_location_company_id_fkey,UUID scalaire
+Clé étrangère,warehouse_location.warehouse_location_company_id_warehouse_fkey,UUID scalaire
+Index,warehouse_location_company_id_warehouse_id_key,Index ou unicité PostgreSQL
+Index,warehouse_location_company_id_id_key,Index ou unicité PostgreSQL
+Index,warehouse_location_company_id_warehouse_idx,Index ou unicité PostgreSQL
+Index,IDX_7ED6EB6D979B1AD6,Implicite DBAL
+Défaut,warehouse_location.created_at,now()
+Clé étrangère,subscription.subscription_plan_fkey,UUID scalaire
+Clé étrangère,subscription.subscription_company_id_fkey,UUID scalaire
+Index,subscription_company_id_plan_idx,Index ou unicité PostgreSQL
+Index,subscription_company_id_id_key,Index ou unicité PostgreSQL
+Index,IDX_A3C664D3DD5A5B7D,Implicite DBAL
+Index,IDX_A3C664D3979B1AD6,Implicite DBAL
+Défaut,subscription.created_at,now()
+Défaut,subscription_plan.created_at,now()
+Clé étrangère,company_settings.company_settings_company_id_fkey,UUID scalaire
+Index,company_settings_company_id_key,Index ou unicité PostgreSQL
+Index,company_settings_company_id_id_key,Index ou unicité PostgreSQL
+Défaut,company_settings.created_at,now()
+Clé étrangère,warehouse.warehouse_company_id_fkey,UUID scalaire
+Clé étrangère,warehouse.warehouse_company_id_store_fkey,UUID scalaire
+Index,warehouse_company_id_store_idx,Index ou unicité PostgreSQL
+Index,warehouse_company_id_id_key,Index ou unicité PostgreSQL
+Index,IDX_ECB38BFC979B1AD6,Implicite DBAL
+Défaut,warehouse.created_at,now()
+Clé étrangère,product_stock.product_stock_company_id_warehouse_location_fkey,UUID scalaire
+Clé étrangère,product_stock.product_stock_company_id_location_fkey,UUID scalaire
+Clé étrangère,product_stock.product_stock_company_id_warehouse_fkey,UUID scalaire
+Clé étrangère,product_stock.product_stock_company_id_product_fkey,UUID scalaire
+Clé étrangère,product_stock.product_stock_company_id_fkey,UUID scalaire
+Index,product_stock_company_id_warehouse_product_key,Index ou unicité PostgreSQL
+Index,product_stock_company_id_id_key,Index ou unicité PostgreSQL
+Index,product_stock_company_id_location_idx,Index ou unicité PostgreSQL
+Index,product_stock_company_id_warehouse_idx,Index ou unicité PostgreSQL
+Index,product_stock_company_id_product_idx,Index ou unicité PostgreSQL
+Index,IDX_EA6A2D3C979B1AD6ECB38BFC5E9E89CB,Implicite DBAL
+Index,IDX_EA6A2D3C979B1AD6,Implicite DBAL
+Défaut,product_stock.created_at,now()
+Clé étrangère,stock_alert.stock_alert_company_id_fkey,UUID scalaire
+Clé étrangère,stock_alert.stock_alert_company_id_stock_fkey,UUID scalaire
+Index,stock_alert_company_id_id_key,Index ou unicité PostgreSQL
+Index,stock_alert_company_id_stock_idx,Index ou unicité PostgreSQL
+Index,IDX_8BED5A30979B1AD6,Implicite DBAL
+Défaut,stock_alert.created_at,now()
+Clé étrangère,operation.operation_company_id_fkey,UUID scalaire
+Index,operation_company_id_key_code_key,Index ou unicité PostgreSQL
+Index,operation_company_id_id_key,Index ou unicité PostgreSQL
+Index,IDX_1981A66D979B1AD6,Implicite DBAL
+Défaut,operation.created_at,now()
+Clé étrangère,inventory_item.inventory_item_company_id_fkey,UUID scalaire
+Clé étrangère,inventory_item.inventory_item_company_id_session_fkey,UUID scalaire
+Clé étrangère,inventory_item.inventory_item_company_id_product_fkey,UUID scalaire
+Index,inventory_item_company_id_session_idx,Index ou unicité PostgreSQL
+Index,inventory_item_company_id_product_idx,Index ou unicité PostgreSQL
+Index,inventory_item_company_id_session_product_key,Index ou unicité PostgreSQL
+Index,inventory_item_company_id_id_key,Index ou unicité PostgreSQL
+Index,IDX_55BDEA30979B1AD6,Implicite DBAL
+Défaut,inventory_item.created_at,now()
+Clé étrangère,stock_movement.stock_movement_company_id_stock_fkey,UUID scalaire
+Clé étrangère,stock_movement.stock_movement_company_id_document_fkey,UUID scalaire
+Clé étrangère,stock_movement.stock_movement_company_id_actor_fkey,UUID scalaire
+Clé étrangère,stock_movement.stock_movement_company_id_operation_fkey,UUID scalaire
+Clé étrangère,stock_movement.stock_movement_company_id_fkey,UUID scalaire
+Index,stock_movement_company_id_id_key,Index ou unicité PostgreSQL
+Index,stock_movement_company_id_operation_stock_kind_key,Index ou unicité PostgreSQL
+Index,stock_movement_company_id_document_idx,Index ou unicité PostgreSQL
+Index,stock_movement_company_id_stock_created_at_idx,Index ou unicité PostgreSQL
+Index,stock_movement_company_id_actor_idx,Index ou unicité PostgreSQL
+Index,stock_movement_company_id_operation_idx,Index ou unicité PostgreSQL
+Index,stock_movement_company_id_stock_idx,Index ou unicité PostgreSQL
+Index,IDX_BB1BC1B5979B1AD6,Implicite DBAL
+Défaut,stock_movement.created_at,now()
+Clé étrangère,inventory_session.inventory_session_company_id_fkey,UUID scalaire
+Clé étrangère,inventory_session.inventory_session_company_id_warehouse_fkey,UUID scalaire
+Index,inventory_session_company_id_warehouse_idx,Index ou unicité PostgreSQL
+Index,inventory_session_company_id_id_key,Index ou unicité PostgreSQL
+Index,IDX_91407328979B1AD6,Implicite DBAL
+Défaut,inventory_session.created_at,now()
+Clé étrangère,stock_transfer_item.stock_transfer_item_company_id_product_fkey,UUID scalaire
+Clé étrangère,stock_transfer_item.stock_transfer_item_company_id_fkey,UUID scalaire
+Clé étrangère,stock_transfer_item.stock_transfer_item_company_id_transfer_fkey,UUID scalaire
+Index,stock_transfer_item_company_id_id_key,Index ou unicité PostgreSQL
+Index,stock_transfer_item_company_id_transfer_idx,Index ou unicité PostgreSQL
+Index,stock_transfer_item_company_id_product_idx,Index ou unicité PostgreSQL
+Index,IDX_A3712398979B1AD6,Implicite DBAL
+Défaut,stock_transfer_item.created_at,now()
+Clé étrangère,stock_transfer.stock_transfer_company_id_destination_fkey,UUID scalaire
+Clé étrangère,stock_transfer.stock_transfer_company_id_origin_fkey,UUID scalaire
+Clé étrangère,stock_transfer.stock_transfer_company_id_fkey,UUID scalaire
+Index,stock_transfer_company_id_origin_idx,Index ou unicité PostgreSQL
+Index,stock_transfer_company_id_destination_idx,Index ou unicité PostgreSQL
+Index,stock_transfer_company_id_id_key,Index ou unicité PostgreSQL
+Index,IDX_FF2F782979B1AD6,Implicite DBAL
+Défaut,stock_transfer.created_at,now()
+Clé étrangère,stock_reservation.stock_reservation_company_id_fkey,UUID scalaire
+Clé étrangère,stock_reservation.stock_reservation_company_id_line_fkey,UUID scalaire
+Clé étrangère,stock_reservation.stock_reservation_company_id_stock_fkey,UUID scalaire
+Index,stock_reservation_company_id_stock_idx,Index ou unicité PostgreSQL
+Index,stock_reservation_company_id_line_idx,Index ou unicité PostgreSQL
+Index,stock_reservation_company_id_id_key,Index ou unicité PostgreSQL
+Index,IDX_9D06EF61979B1AD6,Implicite DBAL
+Défaut,stock_reservation.created_at,now()
+Clé étrangère,lost_demand.lost_demand_company_id_product_fkey,UUID scalaire
+Clé étrangère,lost_demand.lost_demand_company_id_warehouse_fkey,UUID scalaire
+Clé étrangère,lost_demand.lost_demand_company_id_fkey,UUID scalaire
+Index,lost_demand_company_id_warehouse_idx,Index ou unicité PostgreSQL
+Index,lost_demand_company_id_product_idx,Index ou unicité PostgreSQL
+Index,lost_demand_company_id_id_key,Index ou unicité PostgreSQL
+Index,IDX_D643CB1A979B1AD6,Implicite DBAL
+Défaut,lost_demand.created_at,now()
