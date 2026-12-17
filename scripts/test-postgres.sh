@@ -10,11 +10,19 @@ run_sql() {
     "$bin/postgres" --single -j -D "$tmp/db" "$1" >"$tmp/results" 2>&1 || { cat "$tmp/results"; exit 1; }
     if grep -E 'ERROR:|FATAL:|PANIC:' "$tmp/results"; then exit 1; fi
 }
-echo 'CREATE DATABASE partflow_test;' | run_sql postgres
-{
+for db in fresh upgrade; do
+  echo "CREATE DATABASE $db;" | run_sql postgres
+  {
     sed '/^$/d; /;$/G' backend/migrations/schema.sql
+    if [ "$db" = upgrade ]; then cat backend/fixtures/demo.sql; echo; fi
+  } | run_sql "$db"
+  {
+    echo 'BEGIN;'; echo
+    sed '/;$/G' backend/migrations/tenant-scope.sql
+    echo 'COMMIT;'; echo
     for i in 1 2; do cat backend/fixtures/demo.sql; echo; done
     cat backend/tests/invariants.sql
-} | run_sql partflow_test
-grep -q 'PARTFLOW_OK' "$tmp/results" || { cat "$tmp/results"; exit 1; }
-echo "Schéma, fixtures et contraintes PostgreSQL vérifiés."
+  } | run_sql "$db"
+  grep -q 'PARTFLOW_OK' "$tmp/results" || { cat "$tmp/results"; exit 1; }
+  echo "$db · Schéma, fixtures et contraintes PostgreSQL vérifiés."
+done

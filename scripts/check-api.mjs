@@ -14,7 +14,10 @@ async function read(path,key,company,status=200) {
   })
   assert.equal(response.status,status,path+' HTTP '+response.status)
   const payload=await response.json()
-  if(status!==200) assert.equal(payload.error.status,status)
+  if(status!==200) {
+    const messages={400:'Bad Request',401:'Unauthorized',403:'Forbidden',404:'Not Found'}
+    assert.deepEqual(payload,{error:{status,message:messages[status]}})
+  }
   else assert.ok(payload.data,path)
   return payload.data
 }
@@ -26,6 +29,13 @@ const [a]=await read('companies','OWNER')
 const [b]=await read('companies','SECOND')
 assert.notEqual(a.id,b.id)
 await read('products','OWNER',b.id,403)
+await read('products','SECOND',a.id,403)
+await read('products','OWNER','malformed',400)
+await read('products','OWNER','00000000-0000-4000-8000-000000000099',403)
+const allowed=new Set((await read('warehouses','SELLER',a.id)).map(w=>w.id))
+const hidden=(await read('warehouses','OWNER',a.id)).find(w=>!allowed.has(w.id))
+assert.ok(hidden)
+await read('stocks?warehouse='+hidden.id,'SELLER',a.id,403)
 await read('suppliers','SELLER',a.id,403)
 assert.equal((await read('stores','SELLER',a.id)).length,1)
 const [item]=await read('products?q=001&limit=1','OWNER',a.id)

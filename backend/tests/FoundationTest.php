@@ -24,14 +24,17 @@ final class FoundationTest extends TestCase
     }
     private function get(string $route,string $token='OWNER',string $company='A',int $status=200): array
     {
-        $headers=['HTTP_X_COMPANY_ID'=>$this->db->fetchOne("SELECT md5(?)::uuid",['demo-'.$company])];
+        $headers=['HTTP_X_COMPANY_ID'=>in_array($company,['A','B'],true)
+            ? $this->db->fetchOne("SELECT md5(?)::uuid",['demo-'.$company]) : $company];
         if ($token) $headers['HTTP_AUTHORIZATION']='Bearer '.getenv($token.'_TOKEN');
         $request=Request::create('/api/v1/'.$route,'GET',[],[],[],$headers);
         $response=$this->kernel->handle($request);
         $this->kernel->terminate($request,$response);
         self::assertSame($status,$response->getStatusCode(),$route.' '.$response->getContent());
         $json=json_decode($response->getContent(),true,flags:JSON_THROW_ON_ERROR);
-        if ($status!==200) self::assertSame($status,$json['error']['status']);
+        if ($status!==200) {
+            self::assertSame(['error'=>['status'=>$status,'message'=>\Symfony\Component\HttpFoundation\Response::$statusTexts[$status]]],$json);
+        }
         return $json['data']??[];
     }
     public function testNativeLazyProduct(): void
@@ -57,20 +60,97 @@ final class FoundationTest extends TestCase
             self::assertEqualsCanonicalizing($meta->getColumnNames(),$cols);
         }
     }
-    public function testScope(): void
+    public function testPostgresInvariants(): void
+    {
+        $sql = file_get_contents(__DIR__.'/invariants.sql');
+        $this->db->executeStatement(explode("SELECT 'PARTFLOW_OK'", $sql)[0]);
+        self::assertSame(2, (int)$this->db->fetchOne('SELECT count(*) FROM company'));
+    }
+    public function testAnonymous(): void
     {
         $this->get('products','','A',401);
+    }
+    public function testIdentity(): void
+    {
+        self::assertSame($this->db->fetchOne('SELECT id FROM app_user WHERE token_hash=?',
+            [hash('sha256',getenv('OWNER_TOKEN'))]),$this->get('me')['id']);
+    }
+    public function testOwnProduct(): void
+    {
+        $a=$this->get('products')[0];
+        self::assertSame($a,$this->get('products/'.$a['id']));
+    }
+    public function testForeignScope(): void
+    {
         $this->get('products','OWNER','B',403);
-        $this->get('suppliers','SELLER','A',403);
-        self::assertCount(1,$this->get('stores','SELLER'));
+        $this->get('products','SECOND','A',403);
+    }
+    public function testMalformedScope(): void
+    {
+        $this->get('products','OWNER','not-a-uuid',400);
+        $this->get('products','OWNER','',400);
+    }
+    public function testUnknownScope(): void
+    {
+        $this->get('products','OWNER','00000000-0000-4000-8000-000000000099',403);
+    }
+    public function testInactiveMembership(): void
+    {
+        $this->db->executeStatement('UPDATE company_membership SET active=false WHERE member=?',[$this->get('me')['id']]);
+        self::assertSame([],$this->get('companies'));
+        $this->get('products','OWNER','A',403);
+    }
+    public function testStoreScope(): void
+    {
+        self::assertSame(['A1'],array_column($this->get('stores','SELLER'),'name'));
         self::assertCount(3,$this->get('stores'));
         self::assertCount(2,$this->get('stores','SECOND','B'));
+    }
+    public function testWarehouseScope(): void
+    {
+        $hidden=$this->get('warehouses')[1]['id'];
+        self::assertCount(1,$this->get('warehouses','SELLER'));
+        $this->get('stocks?warehouse='.$hidden,'SELLER','A',403);
+        self::assertCount(3,$this->get('stocks','SELLER'));
+    }
+    public function testForeignProductIsHidden(): void
+    {
+        $b=$this->get('products','SECOND','B')[0];
+        $this->get('products/'.$b['id'],'OWNER','A',404);
+    }
+    public function testTenantFilter(): void
+    {
+        self::assertSame(['Filtre A1','Filtre A2','Filtre A3'],array_column($this->get('products'),'name'));
+        self::assertCount(1,$this->get('companies'));
+    }
+    public function testTenantPagination(): void
+    {
+        self::assertSame('Filtre B3',$this->get('products?limit=1&page=3','SECOND','B')[0]['name']);
+        self::assertSame([],$this->get('products?limit=1&page=4','SECOND','B'));
+    }
+    public function testTenantSearch(): void
+    {
+        self::assertSame([],$this->get('products?q=B1'));
+        self::assertCount(1,$this->get('products?q=B1','SECOND','B'));
+    }
+    public function testTenantSummary(): void
+    {
+        self::assertSame(180,(int)$this->get('dashboard/summary')['available']);
+        self::assertSame(96,(int)$this->get('dashboard/summary','SECOND','B')['available']);
+        self::assertSame(30,(int)$this->get('dashboard/summary','SELLER')['available']);
+    }
+    public function testSharedReference(): void
+    {
         $a=$this->get('products')[0];
         $b=$this->get('products','SECOND','B')[0];
         self::assertSame('001',$a['ref']);
         self::assertSame($a['ref'],$b['ref']);
-        self::assertSame($a,$this->get('products/'.$a['id']));
-        $this->get('products/'.$b['id'],'OWNER','A',404);
+        self::assertNotSame($a['id'],$b['id']);
+    }
+    public function testRolePermissions(): void
+    {
+        $this->get('suppliers','SELLER','A',403);
+        self::assertCount(1,$this->get('suppliers'));
     }
     public function testLists(): void
     {
