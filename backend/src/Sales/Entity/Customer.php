@@ -2,12 +2,14 @@
 namespace App\Sales\Entity;
 use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity, ORM\Table(name: 'customer')]
+#[ORM\UniqueConstraint(name: 'customer_company_id_code_key', columns: ['company_id', 'code'])]
+#[ORM\UniqueConstraint(name: 'customer_company_id_id_key', columns: ['company_id', 'id'])]
 class Customer
 {
     #[ORM\Id]
     #[ORM\Column(type: 'guid')]
     public string $id;
-    #[ORM\Column(type: 'datetimetz_immutable')]
+    #[ORM\Column(type: 'datetimetz_immutable', options: ['default' => 'now()'])]
     public \DateTimeImmutable $created_at;
     #[ORM\Column(type: 'guid')]
     public string $company_id;
