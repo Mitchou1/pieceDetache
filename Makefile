@@ -28,4 +28,4 @@ test-sql:
 
 .PHONY: test-api
 test-api:
-	node scripts/check-api.mjs
+	sh scripts/test-api.sh
