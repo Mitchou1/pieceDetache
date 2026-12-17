@@ -17,6 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: make setup
+      - run: docker compose exec -T api php bin/console doctrine:schema:validate
       - run: make test
       - uses: actions/setup-node@v4
         with: {node-version: 24}
